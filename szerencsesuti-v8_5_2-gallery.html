@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Szerencsesüti</title>
+<meta name="description" content="Napi szerencsesüti">
+<meta name="theme-color" content="#1d1314">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Szerencsesüti">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{
+  --bg:#1d1314;--cream:#f4e8cc;--paper:#f6ecd4;--gold:#e7bd70;--ink:#3a2520;--red:#a5322c;
+  --muted:#b59f8d;--line:rgba(244,232,204,.14);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:var(--serif);color:var(--cream);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 55% at 50% 42%,rgba(150,48,40,.34),transparent 70%),
+             radial-gradient(ellipse 120% 90% at 50% 50%,transparent 45%,rgba(0,0,0,.55));}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.13;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+.picker-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.picker{width:100%;max-width:520px;max-height:72dvh;background:#291a1a;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+.picker-top{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line)}
+.picker-top input{flex:1;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit}
+.picker-top button{min-height:42px;padding:0 12px;color:var(--muted)}
+.picker-list{overflow-y:auto;list-style:none;padding:6px}
+.picker-list button{width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-size:.92rem;line-height:1.35;color:var(--cream)}
+.picker-list button:hover,.picker-list button:active{background:rgba(231,189,112,.14)}
+.picker-list small{color:var(--muted);margin-right:8px}
+
+#app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:10px 12px;gap:8px}
+.brand{grid-column:2;text-align:center}
+.brand h1{font-weight:400;font-size:1.15rem;letter-spacing:.14em;color:var(--gold)}
+.brand p{font-size:.78rem;color:var(--muted);margin-top:2px;min-height:1.1em}
+.icon{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);flex:none;font-size:.85rem;letter-spacing:.06em}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;padding:0 18px;scrollbar-width:none}
+.wrap{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;width:min(88vw,360px,56dvh);aspect-ratio:4/3;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.opened .stage{width:min(66vw,260px,30dvh)}
+.float{position:absolute;inset:0}
+.idle .float{animation:float 4.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(5px) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+#cookieBtn{position:absolute;inset:0;width:100%;height:100%}
+#cookieBtn:disabled{cursor:default}
+#cookie{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.half{transition:transform .75s cubic-bezier(.17,.89,.32,1.22);transform-box:view-box}
+.halfL{transform-origin:95px 130px}.halfR{transform-origin:225px 130px}
+.opened .halfL{transform:translate(-34px,8px) rotate(-19deg)}
+.opened .halfR{transform:translate(34px,14px) rotate(22deg)}
+.edge{opacity:0}.opened .edge{opacity:1}
+.idle .half{opacity:0}.opened .whole{display:none}
+.tap .float{animation:tap .14s ease-in forwards}
+@keyframes tap{to{transform:scale(.93,.9)}}
+#crumbs{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}
+.crumb{position:absolute;background:var(--c);border-radius:40% 55% 35% 60%}
+.shadow{width:44%;height:12px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px);margin-top:-6px}
+.idle .shadow{animation:shadow 4.2s ease-in-out infinite}
+@keyframes shadow{0%,100%{transform:scale(1.08);opacity:.9}50%{transform:scale(.82);opacity:.55}}
+
+.prompt{margin-top:34px;text-align:center}
+.prompt strong{display:block;font-weight:400;font-style:italic;font-size:1.25rem}
+.prompt span{display:block;font-size:.82rem;color:var(--muted);margin-top:6px}
+
+.slipwrap{width:100%;max-width:400px;margin-top:26px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.slip{position:relative;color:var(--ink);padding:9px;transform:rotate(-.8deg);
+  background:var(--paper) linear-gradient(101deg,transparent 0 17%,rgba(120,80,40,.09) 18%,rgba(255,255,255,.5) 19%,transparent 27% 52%,rgba(120,80,40,.07) 53%,transparent 61% 78%,rgba(255,255,255,.45) 79%,rgba(120,80,40,.08) 80%,transparent 90%);
+  clip-path:polygon(0 2%,7% 0,21% 1.6%,38% 0,55% 1.4%,72% .2%,88% 1.8%,100% 0,99.2% 24%,100% 51%,99% 77%,100% 99%,86% 100%,69% 98.4%,50% 100%,33% 98.6%,16% 100%,0 98%,.9% 73%,0 47%,1% 22%)}
+.slip .in{border:1.5px solid var(--red);outline:.5px solid var(--red);outline-offset:-5px;padding:22px 18px 18px;text-align:center}
+.slip p.f{font-size:clamp(1.15rem,5.2vw,1.4rem);line-height:1.38;text-wrap:balance;user-select:text;-webkit-user-select:text}
+.slip .cite{display:block;margin-top:6px;font-size:.76rem;color:rgba(58,37,32,.58);letter-spacing:.04em}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:.72rem;opacity:.65;text-transform:uppercase;letter-spacing:.08em}
+.slip.animate{animation:slide 1s .34s cubic-bezier(.2,.85,.25,1) both}
+@keyframes slide{from{transform:translateX(-105vw) rotate(-7deg)}to{transform:translateX(0) rotate(-.8deg)}}
+
+/* az élet értelme */
+.slip.torn-right{
+  clip-path:polygon(
+    0 2%,7% 0,21% 1.6%,38% 0,50% 0%,
+    37% 100%,
+    28% 98.6%,14% 100%,0 98%,.9% 73%,0 47%,1% 22%
+  );
+  background:var(--paper) linear-gradient(101deg,transparent 0 17%,rgba(120,80,40,.09) 18%,rgba(255,255,255,.5) 19%,transparent 27% 52%,rgba(120,80,40,.07) 53%,transparent 61% 78%,rgba(255,255,255,.45) 79%,rgba(120,80,40,.08) 80%,transparent 90%);
+  padding-right:28px;
+}
+.slip.torn-right::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(
+    to top right,
+    transparent 35%,
+    rgba(58,37,32,.22) 38.5%,
+    rgba(255,255,255,.55) 39.8%,
+    transparent 43%
+  );
+  opacity:.65;
+}
+.slip.torn-right .in{
+  border-right:0;
+  text-align:left;
+  padding-right:26px;
+}
+.slip.torn-right .meta{
+  justify-content:flex-start;
+  gap:14px;
+}
+
+.after{display:flex;flex-direction:column;align-items:center;margin-top:20px;gap:14px;padding-bottom:6px}
+.after.animate{animation:fade .6s 1.1s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.pill{min-height:48px;padding:0 24px;border-radius:99px;border:1px solid rgba(231,189,112,.5);color:var(--gold);letter-spacing:.03em}
+.pill:active{background:rgba(231,189,112,.14)}
+.count{text-align:center;color:var(--muted);font-size:.82rem}
+.count time{display:block;font-size:1.65rem;color:var(--cream);font-variant-numeric:tabular-nums;letter-spacing:.06em;margin-top:2px}
+
+footer{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 10px;gap:8px}
+.jarbtn{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 6px;color:var(--cream)}
+.jarbtn svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.6}
+.jarbtn small{color:var(--muted)}
+.streak{font-size:.85rem;color:var(--muted);text-align:center}
+.devdot{min-width:48px;height:48px;color:var(--muted);opacity:.35;font-size:.75rem}
+.devbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px 4px}
+.devbar button{min-height:44px;padding:0 14px;border:1px dashed var(--line);border-radius:10px;font-size:.8rem;color:var(--muted)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.drawer{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;height:82vh;height:82dvh;z-index:21;
+  background:#291a1a;border-radius:24px 24px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;
+  transform:translateY(105%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.85,.25,1),visibility 0s .42s}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .drawer{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.85,.25,1)}
+.dhead{touch-action:none;padding:8px 14px 4px}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 6px}
+.drow{display:flex;align-items:center;justify-content:space-between}
+.drow h2{font-weight:400;font-size:1.25rem;color:var(--gold);padding-left:4px}
+.tabs{display:flex;gap:8px;padding:0 16px 10px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+
+/* Gallery grid for Befőttesüveg */
+.list{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 16px calc(24px + env(safe-area-inset-bottom));
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-content:start;
+}
+.list li.card{
+  position:relative;
+  background:#1d1314;
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  aspect-ratio:9/16;
+  padding:0;
+  margin:0;
+  display:block;
+}
+.list li.card .open-card{
+  display:block;
+  width:100%;
+  height:100%;
+  padding:0;
+}
+.list li.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.list li.card .card-date{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  padding:16px 8px 6px;
+  font-size:.7rem;
+  letter-spacing:.06em;
+  color:var(--cream);
+  background:linear-gradient(to top,rgba(0,0,0,.72),transparent);
+  pointer-events:none;
+  text-align:center;
+}
+.list li.card .heart{
+  position:absolute;
+  top:6px;
+  right:6px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:rgba(29,19,20,.65);
+  backdrop-filter:blur(4px);
+  display:grid;
+  place-items:center;
+}
+.heart svg{width:20px;height:20px;fill:none;stroke:var(--cream);stroke-width:1.8}
+.heart[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.empty{
+  grid-column:1/-1;
+  text-align:center;color:var(--muted);margin-top:48px;font-style:italic;padding:0 24px;
+  background:none;border:0;display:block;
+}
+
+/* Lightbox modal for tapped jar card */
+.lightbox-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:48;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  gap:16px;
+}
+.lightbox-bg img{
+  max-height:72dvh;
+  max-width:100%;
+  border-radius:14px;
+  border:1px solid var(--line);
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+.lightbox-actions{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.shake{animation:shake .42s linear}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-7px,3px) rotate(-.6deg)}30%{transform:translate(6px,-4px) rotate(.5deg)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}78%{transform:translate(-2px,0)}}
+@media (prefers-reduced-motion:reduce){
+  .float,.shadow,.shake,.slip.animate,.after.animate{animation:none!important}
+  .half,.stage,.drawer{transition:none!important}
+}
+
+.gate-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:45;display:flex;align-items:center;justify-content:center;padding:18px}
+.gate{width:100%;max-width:340px;background:#291a1a;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gate input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.28);color:var(--cream);font:inherit}
+.gate-row{display:flex;justify-content:flex-end;gap:8px}
+.gate-row button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);color:var(--cream)}
+</style>
+</head>
+<body>
+<div id="app" class="idle">
+  <header>
+    <div class="brand"><h1>Szerencsesüti</h1><p id="today"></p></div>
+    <button class="icon" id="muteBtn" aria-label="Hang ki/be"></button>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="stage">
+        <div class="float">
+          <button id="cookieBtn" aria-label="Törd fel a sütit">
+            <svg id="cookie" viewBox="0 0 320 240" aria-hidden="true">
+              <defs>
+                <radialGradient id="dough" cx="42%" cy="28%" r="80%">
+                  <stop offset="0" stop-color="#ffe9ae"/><stop offset=".45" stop-color="#efc168"/><stop offset="1" stop-color="#b5712e"/>
+                </radialGradient>
+                <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#d9994a" stop-opacity=".15"/><stop offset="1" stop-color="#8d4f1d" stop-opacity=".75"/>
+                </linearGradient>
+                <clipPath id="clipL"><polygon points="-20,-20 163,-20 163,38 151,58 169,77 153,96 166,114 160,132 160,260 -20,260"/></clipPath>
+                <clipPath id="clipR"><polygon points="340,-20 163,-20 163,38 151,58 169,77 153,96 166,114 160,132 160,260 340,260"/></clipPath>
+              </defs>
+              <use class="whole" href="#body"/>
+              <g class="half halfL"><g clip-path="url(#clipL)"><use href="#body"/></g>
+                <path class="edge" d="M162 41 151 58 169 77 153 96 166 114 160 132" fill="none" stroke="#fff0c4" stroke-width="4" stroke-linejoin="round"/></g>
+              <g class="half halfR"><g clip-path="url(#clipR)"><use href="#body"/></g>
+                <path class="edge" d="M162 41 151 58 169 77 153 96 166 114 160 132" fill="none" stroke="#fff0c4" stroke-width="4" stroke-linejoin="round"/></g>
+              <defs>
+                <g id="body">
+                  <path id="pShell" fill="url(#dough)" d="M36 178C18 122 62 52 134 41Q160 37 186 41C258 52 302 122 284 178C277 200 254 209 232 200C202 188 181 166 160 132C139 166 118 188 88 200C66 209 43 200 36 178Z"/>
+                  <path id="pFlapL" fill="url(#flap)" d="M160 132C139 166 118 188 88 200C66 209 43 200 36 178C62 188 82 178 100 158C118 137 140 126 160 132Z"/>
+                  <path id="pFlapR" fill="url(#flap)" d="M160 132C181 166 202 188 232 200C254 209 277 200 284 178C258 188 238 178 220 158C202 137 180 126 160 132Z"/>
+                  <path d="M38 177C62 188 82 178 100 158C118 137 140 126 160 132C180 126 202 137 220 158C238 178 258 188 282 177" fill="none" stroke="#fbdc95" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M160 130C157 112 158 96 161 80" fill="none" stroke="#a9682a" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+                  <path d="M62 112C78 80 106 61 138 55" fill="none" stroke="#fff6d5" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+                  <g fill="#9c5a22" opacity=".35"><circle cx="86" cy="122" r="2.4"/><circle cx="112" cy="90" r="1.6"/><circle cx="208" cy="76" r="2"/><circle cx="246" cy="128" r="2.6"/><circle cx="224" cy="106" r="1.4"/><circle cx="58" cy="158" r="1.8"/><circle cx="262" cy="160" r="1.5"/><circle cx="190" cy="104" r="1.2"/></g>
+                </g>
+              </defs>
+            </svg>
+          </button>
+        </div>
+        <div id="crumbs"></div>
+      </div>
+      <div class="shadow"></div>
+
+      <div class="prompt" id="prompt"><strong>Törd fel a mai sütidet</strong><span>Koppints a sütire</span></div>
+
+      <div aria-live="polite" style="width:100%;display:flex;justify-content:center">
+        <div class="slipwrap" id="slipwrap" hidden>
+          <div class="slip" id="slip"><div class="in">
+            <p class="f" id="fMain"></p>
+            <div class="meta"><span id="slipDate"></span><span id="slipTag"></span></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="after" id="after" hidden>
+        <button class="pill" id="shareBtn">Megosztás képként</button>
+        <div class="count"><span>A következő süti ennyi idő múlva elérhető:</span><time id="countdown"></time></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="devbar" id="devbar" hidden>
+    <button id="devNext">Másik süti kipróbálása</button>
+    <button id="devBack">Vissza a mai sütihez</button>
+    <input id="devText" type="text" placeholder="Szöveg..."
+      style="flex:1;min-width:130px;min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit">
+    <button id="devOpen" type="button">Megnéz</button>
+  </div>
+
+  <footer>
+    <button class="jarbtn" id="jarBtn"><svg viewBox="0 0 24 24"><path d="M7 3h10M8 3v3c-2 1-3 2.500-3 4.500V19a2 2 0 002 2h10a2 2 0 002-2v-8.500c0-2-1-3.500-3-4.500V3M9 13h6M9 16h4"/></svg><span>Befőttesüveg</span><small id="jarCount"></small></button>
+    <div class="streak" id="streak"></div>
+    <button class="devdot" id="devToggle" aria-label="Fejlesztői eszközök" aria-expanded="false" hidden>teszt</button>
+  </footer>
+</div>
+
+<div id="sheet">
+  <div class="scrim" id="scrim"></div>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="jarTitle">
+    <div class="dhead" id="dhead">
+      <div class="grab"></div>
+      <div class="drow"><h2 id="jarTitle">Befőttesüveg</h2><button class="icon" id="closeBtn" aria-label="Bezárás"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </div>
+    <div class="tabs"><button id="tabAll">Mind</button><button id="tabFav">Kedvencek</button></div>
+    <ul class="list" id="list"></ul>
+  </section>
+</div>
+
+<div class="lightbox-bg" id="lightboxBg" hidden role="dialog" aria-modal="true" aria-label="Süti kártya előnézet">
+  <img id="lightboxImg" alt="Szerencsesüti kártya">
+  <div class="lightbox-actions">
+    <button class="pill" id="lightboxShare" type="button">Megosztás képként</button>
+    <button class="pill" id="lightboxClose" type="button" style="border-color:var(--line);color:var(--muted)">Bezár</button>
+  </div>
+</div>
+
+<div class="gate-bg" id="gateBg" hidden>
+  <form class="gate" id="gateForm" autocomplete="off">
+    <input id="gateInput" type="password" aria-label="Input">
+    <div class="gate-row">
+      <button id="gateCancel" type="button">OK</button>
+    </div>
+  </form>
+</div>
+
+<div class="picker-bg" id="pickerBg" hidden>
+  <div class="picker" role="dialog" aria-modal="true" aria-label="Süti választó">
+    <div class="picker-top">
+      <input id="pickerSearch" type="search" placeholder="Keresés a mondatok között...">
+      <button id="pickerClose" type="button">Bezár</button>
+    </div>
+    <ul class="picker-list" id="pickerList"></ul>
+  </div>
+</div>
+
+<script>
+// MONDATOK //
+"use strict";
+const FORTUNES=[
+  "Merj álmodni.",
+  "Légy önmagad.",
+  "Ma megtalálod a zoknid párját.",
+  "Egy galamb tud rólad valamit. Nem fogja elmondani.",
+  "Egy nagy nap áll előtted.",
+  "Ma korán fekszel le. Ez nem jóslat, hanem kérés.",
+  "Ahol árnyék van, van fény is.",
+  "A kulcsod ott van, ahol már kétszer megnézted.",
+  "Nagy döntés előtt állsz.",
+  "Egy régi dal a lehető legrosszabb pillanatban talál meg.",
+  "Nem kell ma válaszolnod. Holnapig semmi sem ég le.",
+  "Jobban csinálod, mint ahogy hajnali háromkor hiszed.",
+  "Egy kutya ma nagyon komolyan vesz téged. Viszonozd.",
+  "A mai „csak öt perc” negyvenhét percig tart.",
+  "Valahol egy pék már dolgozik a holnapi jókedveden.",
+  "Hiányzol valakinek.",
+  "Pénzt találsz egy zsebben. A tiéd volt, de azért örülj.",
+  "Ez a süti hallotta, mit mondtál a másik sütiről.",
+  "Amit hetek óta halogatsz, tizenegy perc alatt megvan.",
+  "A Hold ma este semmit sem vár tőled. Tanulj tőle.",
+  "Valaki észrevette, hogy megpróbáltad. Ez számított.",
+  "Óvakodj a magabiztos embertől, aki fordítva tartja a térképet.",
+  "A feltétel nélküli szeretet gyönyörű.",
+  "Szeretlek!",
+  "Amit megtehetsz ma...",
+  "Ma is jól nézel ki :p",
+  "A kedvesség ingyenes",
+  "A sírás nem gyengeség.",
+  "Az élet értelme ",
+  "Róma sem egy nap alatt épült.",
+  "Amíg haladsz, addig mindegy milyen lassan mész.",
+  "Vajon mit hoz a holnap?",
+  "Nincsen rózsa tövis nélkül.",
+  "Nem kell másnak magyarázkodj",
+  "Majd kiderül.",
+  "Fát ültetni húsz éve volt a legjobb. A második legjobb idő most van.",
+  "Ízirájder öcsém.",
+  "Előre nézz, ne hátra!",
+  "Carpe diem.",
+  "Te írod a jövődet.",
+  "A mosolyod minden pénzt megér.",
+  "Ha a padlón vagy, szedjél föl onnan valamit!",
+  "Apró csoda közeleg: a töltő elsőre jó irányban megy be."
+];
+
+/* ---------- storage (falls back to memory) ---------- */
+const KEY = "szerencsesuti.v1";
+const state = { history: [], deck: [], muted: false };
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (!saved || typeof saved !== "object") return;
+    state.muted = Boolean(saved.muted);
+    if (Array.isArray(saved.history)) {
+      state.history = saved.history
+        .filter(e => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && Number.isInteger(e.i) && FORTUNES[e.i])
+        .map(({ d, i, f }) => ({ d, i, f: Boolean(f) }));
+    }
+    if (Array.isArray(saved.deck)) {
+      state.deck = saved.deck.filter(i => Number.isInteger(i) && i >= 0 && i < FORTUNES.length);
+    }
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ---------- dates and bag-shuffled random pick ---------- */
+const pad = n => String(n).padStart(2, "0");
+const dateKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+
+function randInt(max) {
+  if (max <= 1) return 0;
+  if (window.crypto && crypto.getRandomValues) {
+    const buf = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+function buildDeck(excludeIndex = -1) {
+  const deck = [];
+  for (let i = 0; i < FORTUNES.length; i++) {
+    if (i !== excludeIndex) deck.push(i);
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function ensureDeck() {
+  if (!Array.isArray(state.deck)) state.deck = [];
+  state.deck = state.deck.filter(i => Number.isInteger(i) && i >= 0 && i < FORTUNES.length);
+  if (state.deck.length === 0 && FORTUNES.length > 0) {
+    const last = latest();
+    const lastIndex = last ? last.i : -1;
+    state.deck = buildDeck(FORTUNES.length > 1 ? lastIndex : -1);
+  }
+}
+
+function fortuneFor(k) {
+  const existing = state.history.find(e => e.d === k);
+  if (existing) return existing;
+  if (!FORTUNES.length) return { d: k, i: 0, f: false };
+  ensureDeck();
+  const nextIndex = state.deck.pop();
+  return { d: k, i: nextIndex, f: false };
+}
+
+const latest = () => state.history.reduce((a, e) => !a || e.d > a.d ? e : a, null);
+function lockedEntry() { const e = latest(); return e && e.d >= dateKey() ? e : null; }
+
+function streak() {
+  const days = new Set(state.history.map(e => dayNum(e.d))), last = latest();
+  if (!last) return 0;
+  let n = dayNum(last.d);
+  if (dayNum(dateKey()) - n > 1) return 0;
+  let c = 0; while (days.has(n - c)) c++;
+  return c;
+}
+
+/* ---------- formatting helper ---------- */
+function formatFortune(raw) {
+  const str = String(raw || "");
+  const idx = str.indexOf("|");
+  if (idx === -1) return { text: str, cite: "" };
+  return {
+    text: str.slice(0, idx).trim(),
+    cite: str.slice(idx + 1).trim().toLowerCase()
+  };
+}
+function isMeaningOfLife(raw){
+  const norm=String(raw||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+  return norm.startsWith("az elet ertelme");
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const app=$("app"),cookieBtn=$("cookieBtn");
+let shown=null,preview=false,queuedPreview=null,busy=false,favOnly=false,shareBlob=null,renderId=0;
+const fmtDate=(k,opt)=>{const[y,m,d]=k.split("-").map(Number);return new Intl.DateTimeFormat("hu-HU",opt||{year:"numeric",month:"short",day:"numeric"}).format(new Date(y,m-1,d))};
+
+const SPEAKER='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>';
+function renderChrome(){
+  $("muteBtn").innerHTML=SPEAKER+(state.muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/>')+"</svg>";
+  $("muteBtn").setAttribute("aria-pressed",state.muted);
+  $("today").textContent=fmtDate(dateKey(),{month:"long",day:"numeric",weekday:"long"});
+  $("jarCount").textContent=state.history.length||"";
+  const days=streak();
+  $("streak").textContent=days?`🔥 ${days} napja sorban`:"Még nincs sorozat";
+}
+function renderSlip(){
+  if(!shown)return;
+  const raw=FORTUNES[shown.i];
+  const {text,cite}=formatFortune(raw);
+  const slip=$("slip");
+  const dateStr=fmtDate(shown.d);
+  const tagStr=preview?"próba":"szerencsesüti";
+
+  slip.classList.toggle("torn-right", isMeaningOfLife(raw));
+  const main=$("fMain");
+  if(isMeaningOfLife(raw)){
+    main.textContent="Az élet értelme /";
+  }else{
+    main.textContent=text;
+    if(cite){
+      const s=document.createElement("span");
+      s.className="cite";
+      s.textContent=cite;
+      main.append(s);
+    }
+  }
+  $("slipDate").textContent=dateStr;
+  $("slipTag").textContent=tagStr;
+  prepareImage();
+}
+function show(entry,animate){
+  shown=entry;
+  app.className=entry?"opened":"idle";
+  cookieBtn.disabled=!!entry;
+  $("prompt").hidden=!!entry;
+  $("slipwrap").hidden=$("after").hidden=!entry;
+  for(const el of[$("slip"),$("after")]){
+    el.classList.remove("animate");
+    if(entry&&animate){void el.offsetWidth;el.classList.add("animate")}
+  }
+  renderChrome();renderSlip();tick();
+}
+function showToday(){
+  preview=false;queuedPreview=null;
+  const locked=lockedEntry();
+  if(!locked){
+    app.className="idle";
+    cookieBtn.disabled=false;
+    $("prompt").hidden=false;
+    $("prompt").innerHTML="<strong>Törd fel a mai sütidet</strong><span>Koppints a sütire</span>";
+    $("slipwrap").hidden=$("after").hidden=true;
+    shown=null;
+    renderChrome();tick();
+    return;
+  }
+  show(locked,false);
+}
+
+/* ---------- crack ---------- */
+function crack(){
+  if(busy||shown)return;
+  busy=true;unlockAudio();
+  app.classList.add("tap");
+  setTimeout(()=>{
+    let entry;
+    if(preview){
+      const idx=queuedPreview!==null?queuedPreview:Math.floor(Math.random()*FORTUNES.length);
+      queuedPreview=null;
+      entry={d:dateKey(),i:idx};
+    }else{
+      entry=lockedEntry();
+      if(!entry){entry=fortuneFor(dateKey());state.history.push(entry);save()}
+    }
+    show(entry,true);
+    crunch();burst();
+    try{navigator.vibrate&&navigator.vibrate([18,30,35])}catch(e){}
+    app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
+    busy=false;
+  },130);
+}
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!document.body.animate)return;
+  const colors=["#f6d68c","#e3ab55","#c6843a","#fff0c4"];
+  for(let i=0;i<34;i++){
+    const c=document.createElement("i"),s=3+Math.random()*7;
+    c.className="crumb";c.style.cssText=`width:${s}px;height:${s*.75}px;--c:${colors[i%4]}`;
+    $("crumbs").appendChild(c);
+    const a=Math.random()*Math.PI*2,v=40+Math.random()*130,x=Math.cos(a)*v,y=Math.sin(a)*v*.7-30,r=Math.random()*720-360;
+    c.animate([
+      {transform:"translate(0,0)",opacity:1},
+      {transform:`translate(${x}px,${y}px) rotate(${r/2}deg)`,opacity:1,offset:.45},
+      {transform:`translate(${x*1.25}px,${y+150+Math.random()*80}px) rotate(${r}deg)`,opacity:0}
+    ],{duration:750+Math.random()*550,easing:"cubic-bezier(.2,.6,.5,1)",fill:"forwards"}).onfinish=()=>c.remove();
+  }
+}
+
+/* ---------- procedural crunch ---------- */
+let ac=null;
+function unlockAudio(){
+  if(state.muted)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){ac=null}
+}
+function crunch(){
+  if(state.muted||!ac)return;
+  const rate=ac.sampleRate,buf=ac.createBuffer(1,rate*.36|0,rate),out=buf.getChannelData(0);
+  const grain=(at,dur,amp)=>{const s=at*rate|0,n=dur*rate|0;for(let i=0;i<n&&s+i<out.length;i++)out[s+i]+=(Math.random()*2-1)*amp*Math.pow(1-i/n,3)};
+  grain(0,.035,1);grain(.012,.02,.8);
+  for(let i=0;i<38;i++){const at=.015+Math.pow(Math.random(),1.7)*.3;grain(at,.002+Math.random()*.012,(.25+Math.random()*.6)*(1-at/.36))}
+  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),peak=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=buf;hp.type="highpass";hp.frequency.value=900;
+  peak.type="peaking";peak.frequency.value=3200;peak.gain.value=7;g.gain.value=.55;
+  src.connect(hp).connect(peak).connect(g).connect(ac.destination);src.start();
+  const o=ac.createOscillator(),og=ac.createGain(),now=ac.currentTime;
+  o.frequency.setValueAtTime(190,now);o.frequency.exponentialRampToValueAtTime(55,now+.09);
+  og.gain.setValueAtTime(.35,now);og.gain.exponentialRampToValueAtTime(.001,now+.11);
+  o.connect(og).connect(ac.destination);o.start(now);o.stop(now+.12);
+}
+
+/* ---------- countdown ---------- */
+let seenDay=dateKey();
+function tick(){
+  const today=dateKey();
+  if(today!==seenDay){seenDay=today;if(!preview){show(lockedEntry(),false);return}renderChrome()}
+  if(!shown)return;
+  const lock=lockedEntry(),[y,m,d]=(lock?lock.d:today).split("-").map(Number);
+  const s=Math.max(0,Math.ceil((new Date(y,m-1,d+1)-new Date())/1000));
+  $("countdown").textContent=`${pad(s/3600|0)}:${pad((s/60|0)%60)}:${pad(s%60)}`;
+}
+
+/* ---------- share image (1080×1920) ---------- */
+function wrap(x,str,max){
+  const lines=[];let line="";
+  for(const w of str.split(" ")){const test=line?line+" "+w:w;if(x.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}
+  lines.push(line);return lines;
+}
+function drawCookie(x,cx,cy,scale){
+  x.save();x.translate(cx,cy);x.scale(scale,scale);x.translate(-160,-122);
+  const g=x.createRadialGradient(140,85,10,160,120,170);
+  g.addColorStop(0,"#ffe9ae");g.addColorStop(.45,"#efc168");g.addColorStop(1,"#b5712e");
+  x.fillStyle=g;x.fill(new Path2D($("pShell").getAttribute("d")));
+  x.fillStyle="rgba(141,79,29,.45)";
+  x.fill(new Path2D($("pFlapL").getAttribute("d")));x.fill(new Path2D($("pFlapR").getAttribute("d")));
+  x.restore();
+}
+function grainRng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+function drawImage(e){
+  const c=document.createElement("canvas");c.width=1080;c.height=1920;
+  const x=c.getContext("2d"),serif='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif';
+  x.fillStyle="#1d1314";x.fillRect(0,0,1080,1920);
+  const g=x.createRadialGradient(540,850,50,540,850,950);
+  g.addColorStop(0,"rgba(150,48,40,.55)");g.addColorStop(1,"rgba(150,48,40,0)");
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  const r=grainRng(hash(e.d));
+  for(let i=0;i<14000;i++){x.fillStyle=r()<.5?"rgba(255,240,210,.05)":"rgba(0,0,0,.12)";x.fillRect(r()*1080,r()*1920,2,2)}
+  drawCookie(x,540,430,1.7);
+  const raw=FORTUNES[e.i];
+  const torn=isMeaningOfLife(raw);
+  const {text,cite}=torn?{text:"Az élet értelme /",cite:""}:formatFortune(raw);
+  x.textAlign=torn?"left":"center";x.textBaseline="middle";
+  x.font="46px "+serif;const lines=wrap(x,text,torn?430:740);
+  const citeExtra=cite?48:0;
+  const h=lines.length*68+215+citeExtra,top=1090-h/2;
+  x.save();x.translate(540,1090);x.rotate(-.014);x.translate(-540,-1090);
+  x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=40;x.shadowOffsetY=22;
+  x.fillStyle="#f6ecd4";
+  if(torn){
+    const topX=540;
+    const botX=420;
+    x.beginPath();
+    x.moveTo(80,top);
+    x.lineTo(topX,top);
+    x.lineTo(botX,top+h);
+    x.lineTo(80,top+h);
+    x.closePath();
+    x.fill();x.shadowColor="transparent";
+
+    x.save();
+    x.strokeStyle="rgba(58,37,32,.28)";
+    x.lineWidth=3;
+    x.beginPath();x.moveTo(topX,top);x.lineTo(botX,top+h);x.stroke();
+    x.restore();
+
+    x.strokeStyle="#a5322c";x.lineWidth=4;
+    x.beginPath();
+    x.moveTo(topX-24,top+28);
+    x.lineTo(108,top+28);
+    x.lineTo(108,top+h-28);
+    x.lineTo(botX-18,top+h-28);
+    x.stroke();
+
+    let y=top+100;
+    x.fillStyle="#3a2520";lines.forEach(l=>{x.fillText(l,150,y);y+=68});
+    x.fillStyle="rgba(58,37,32,.65)";x.font="28px "+serif;x.fillText(fmtDate(e.d,{year:"numeric",month:"long",day:"numeric"}),150,y+27);
+  }else{
+    x.fillRect(80,top,920,h);x.shadowColor="transparent";
+    x.strokeStyle="#a5322c";x.lineWidth=4;x.strokeRect(108,top+28,864,h-56);
+    x.lineWidth=1.5;x.strokeRect(120,top+40,840,h-80);
+    let y=top+100;
+    x.fillStyle="#3a2520";lines.forEach(l=>{x.fillText(l,540,y);y+=68});
+    if(cite){
+      x.fillStyle="rgba(58,37,32,.62)";x.font="italic 30px "+serif;
+      x.fillText(cite,540,y+4);
+      y+=48;
+    }
+    x.fillStyle="rgba(58,37,32,.65)";x.font="28px "+serif;x.fillText(fmtDate(e.d,{year:"numeric",month:"long",day:"numeric"}),540,y+27);
+  }
+  x.restore();
+  x.textAlign="center";
+  x.fillStyle="#e7bd70";x.font="40px "+serif;x.fillText("S Z E R E N C S E S Ü T I",540,1740);
+  return c;
+}
+function prepareImage(){
+  const id=++renderId;shareBlob=null;
+  drawImage(shown).toBlob(b=>{if(id===renderId)shareBlob=b},"image/png");
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function shareBlobFile(blob,dateStr){
+  if(!blob)return;
+  const name=`szerencsesuti-${dateStr}.png`;
+  try{
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Szerencsesüti"}).catch(e=>{if(e.name!=="AbortError")download(blob,name)});
+      return;
+    }
+  }catch(e){}
+  download(blob,name);
+}
+function share(){
+  if(!shareBlob||!shown)return;
+  shareBlobFile(shareBlob,shown.d);
+}
+
+/* ---------- the jar (image gallery) ---------- */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0112 7a4.300 4.300 0 017.500 2.800C19.500 15.400 12 20 12 20z"/></svg>';
+const jarCache=new Map();
+let lightboxItem=null;
+
+function ensureCardMedia(e,cb){
+  const key=`${e.d}:${e.i}`;
+  const cached=jarCache.get(key);
+  if(cached){cb(cached);return;}
+  drawImage(e).toBlob(blob=>{
+    if(!blob)return;
+    const obj={blob,url:URL.createObjectURL(blob)};
+    jarCache.set(key,obj);
+    cb(obj);
+  },"image/png");
+}
+
+function openLightbox(e,media){
+  lightboxItem={e,media};
+  $("lightboxImg").src=media.url;
+  $("lightboxBg").hidden=false;
+}
+function closeLightbox(){
+  $("lightboxBg").hidden=true;
+  lightboxItem=null;
+}
+
+function renderList(){
+  const items=state.history.filter(e=>!favOnly||e.f).sort((a,b)=>b.d.localeCompare(a.d));
+  $("tabAll").setAttribute("aria-pressed",!favOnly);$("tabFav").setAttribute("aria-pressed",favOnly);
+  if(!items.length){
+    const p=document.createElement("li");p.className="empty";
+    p.textContent=favOnly?"Még nincs kedvenced.":"Még üres az üveg. Törd fel az első sütidet!";
+    $("list").replaceChildren(p);return;
+  }
+  $("list").replaceChildren(...items.map(e=>{
+    const li=document.createElement("li");
+    li.className="card";
+
+    const openBtn=document.createElement("button");
+    openBtn.className="open-card";
+    openBtn.type="button";
+    openBtn.setAttribute("aria-label","Megnyitás "+fmtDate(e.d));
+
+    const img=document.createElement("img");
+    img.alt=fmtDate(e.d)+" szerencsesüti";
+    openBtn.append(img);
+
+    const dateBadge=document.createElement("span");
+    dateBadge.className="card-date";
+    dateBadge.textContent=fmtDate(e.d);
+
+    const h=document.createElement("button");
+    h.className="heart";
+    h.type="button";
+    h.innerHTML=HEART;
+    h.setAttribute("aria-label","Kedvenc "+fmtDate(e.d));
+    h.setAttribute("aria-pressed",!!e.f);
+    h.onclick=ev=>{
+      ev.stopPropagation();
+      e.f=!e.f;
+      save();
+      h.setAttribute("aria-pressed",e.f);
+      if(favOnly)renderList();
+    };
+
+    ensureCardMedia(e,media=>{
+      img.src=media.url;
+      openBtn.onclick=()=>openLightbox(e,media);
+    });
+
+    li.append(openBtn,dateBadge,h);
+    return li;
+  }));
+}
+
+function setDrawer(open){
+  $("sheet").classList.toggle("open",open);
+  app.inert=open;
+  if(open){renderList();setTimeout(()=>$("closeBtn").focus({preventScroll:true}),60)}
+  else $("jarBtn").focus({preventScroll:true});
+}
+let dragY=null;
+$("dhead").addEventListener("pointerdown",e=>{if(!e.target.closest("button"))dragY=e.clientY});
+addEventListener("pointerup",e=>{if(dragY!==null&&e.clientY-dragY>60)setDrawer(false);dragY=null});
+addEventListener("pointercancel",()=>dragY=null);
+
+/* ---------- wiring ---------- */
+cookieBtn.onclick=crack;
+$("shareBtn").onclick=share;
+$("jarBtn").onclick=()=>setDrawer(true);
+$("closeBtn").onclick=$("scrim").onclick=()=>setDrawer(false);
+$("lightboxClose").onclick=closeLightbox;
+$("lightboxBg").onclick=e=>{if(e.target===$("lightboxBg"))closeLightbox()};
+$("lightboxShare").onclick=()=>{if(lightboxItem)shareBlobFile(lightboxItem.media.blob,lightboxItem.e.d)};
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(!$("lightboxBg").hidden)closeLightbox();
+    else if($("sheet").classList.contains("open"))setDrawer(false);
+  }
+});
+$("tabAll").onclick=()=>{favOnly=false;renderList()};
+$("tabFav").onclick=()=>{favOnly=true;renderList()};
+
+let muteTaps = 0, muteTimer = null;
+function openGate() {
+  const bg = $("gateBg"), inp = $("gateInput");
+  if (!bg || !inp) return;
+  inp.value = "";
+  bg.hidden = false;
+  setTimeout(() => inp.focus({ preventScroll: true }), 0);
+}
+function closeGate() {
+  const bg = $("gateBg"), inp = $("gateInput");
+  if (inp) inp.value = "";
+  if (bg) bg.hidden = true;
+}
+$("gateForm").onsubmit = e => {
+  e.preventDefault();
+  const val = $("gateInput").value;
+  closeGate();
+  if (val === "Viktoria") {
+    const btn = $("devToggle");
+    btn.hidden = false;
+    btn.style.opacity = "1";
+    $("devbar").hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+  }
+};
+$("gateCancel").onclick = closeGate;
+$("gateBg").onclick = e => { if (e.target === $("gateBg")) closeGate(); };
+
+$("muteBtn").onclick = () => {
+  state.muted = !state.muted;
+  save();
+  renderChrome();
+  unlockAudio();
+  muteTaps++;
+  clearTimeout(muteTimer);
+  muteTimer = setTimeout(() => { muteTaps = 0; }, 1200);
+  if (muteTaps >= 5) {
+    muteTaps = 0;
+    openGate();
+  }
+};
+
+$("devToggle").onclick=()=>{
+  const open=$("devbar").hidden;$("devbar").hidden=!open;$("devToggle").setAttribute("aria-expanded",open);
+  if(!open&&preview)showToday();
+};
+$("devOpen").onclick = () => {
+  if (busy) return;
+  const q = $("devText").value.trim().toLowerCase();
+  if (!q) return;
+  const idx = FORTUNES.findIndex(s => s.toLowerCase().includes(q));
+  if (idx === -1) return;
+  preview = true;
+  show({ d: dateKey(), i: idx, f: false }, false);
+};
+
+function renderPickerRows(filter = "") {
+  const list = $("pickerList");
+  if (!list) return;
+  const q = filter.trim().toLowerCase();
+  const rows = FORTUNES
+    .map((txt, i) => ({ i, txt }))
+    .filter(x => !q || x.txt.toLowerCase().includes(q));
+
+  if (!rows.length) {
+    const li = document.createElement("li");
+    li.textContent = "Nincs találat.";
+    li.style.cssText = "padding:14px;color:var(--muted);font-style:italic";
+    list.replaceChildren(li);
+    return;
+  }
+
+  list.replaceChildren(...rows.map(({ i, txt }) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const num = document.createElement("small");
+    b.type = "button";
+    num.textContent = `#${i + 1}`;
+    b.append(num, formatFortune(txt).text);
+    b.onclick = () => {
+      preview = true;
+      queuedPreview = i;
+      shown = null;
+      app.className = "idle";
+      cookieBtn.disabled = false;
+      $("slipwrap").hidden = $("after").hidden = true;
+      $("prompt").hidden = false;
+      $("prompt").innerHTML = "<strong>Próba süti készen áll</strong><span>Koppints a sütire a feltöréshez</span>";
+      renderChrome();
+      tick();
+      closePicker();
+    };
+    li.append(b);
+    return li;
+  }));
+}
+
+function openPicker(filter = "") {
+  const bg = $("pickerBg");
+  if (!bg) return;
+  $("pickerSearch").value = filter;
+  renderPickerRows(filter);
+  bg.hidden = false;
+  setTimeout(() => $("pickerSearch")?.focus({ preventScroll: true }), 0);
+}
+
+function closePicker() {
+  const bg = $("pickerBg");
+  if (!bg) return;
+  bg.hidden = true;
+  if ($("pickerSearch")) $("pickerSearch").value = "";
+}
+
+$("devNext").onclick = () => {
+  if (busy) return;
+  unlockAudio();
+  openPicker($("devText") ? $("devText").value : "");
+};
+$("pickerSearch").oninput = e => renderPickerRows(e.target.value);
+$("pickerClose").onclick = closePicker;
+$("pickerBg").onclick = e => { if (e.target === $("pickerBg")) closePicker(); };
+$("devBack").onclick=()=>{if(!busy)showToday()};
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+addEventListener("storage",e=>{if(e.key===KEY){load();if(!preview)show(lockedEntry(),false)}});
+setInterval(tick,500);
+
+function installMeta(){
+  const icon=size=>{
+    const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+    x.fillStyle="#4a1c1a";x.fillRect(0,0,size,size);drawCookie(x,size/2,size/2,size/380);
+    return c.toDataURL("image/png");
+  };
+  const link=(rel,href)=>{const l=document.createElement("link");l.rel=rel;l.href=href;document.head.appendChild(l)};
+  link("apple-touch-icon",icon(180));link("icon",icon(64));
+  if(!/^https?:$/.test(location.protocol))return;
+  const url=location.href.split("#")[0];
+  const m={name:"Szerencsesüti",short_name:"Szerencsesüti",lang:"hu",start_url:url,scope:new URL(".",url).href,
+    display:"standalone",orientation:"portrait",background_color:"#1d1314",theme_color:"#1d1314",
+    icons:[192,512].map(s=>({src:icon(s),sizes:`${s}x${s}`,type:"image/png",purpose:"any maskable"}))};
+  link("manifest","data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m)));
+}
+
+load();showToday();
+try{installMeta()}catch(e){}
+</script>
+</body>
+</html>
