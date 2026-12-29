@@ -91,7 +91,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-dir
 .slip.animate{animation:slide 1s .34s cubic-bezier(.2,.85,.25,1) both}
 @keyframes slide{from{transform:translateX(-105vw) rotate(-7deg)}to{transform:translateX(0) rotate(-.8deg)}}
 
-/* Smooth diagonal slash tear for "az élet értelme" (starts around 50% on top, angles inward to bottom) */
+/* az élet értelme */
 .slip.torn-right{
   clip-path:polygon(
     0 2%,7% 0,21% 1.6%,38% 0,50% 0%,
@@ -238,7 +238,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:6px
       </div>
       <div class="after" id="after" hidden>
         <button class="pill" id="shareBtn">Megosztás képként</button>
-        <div class="count"><span>A következő süti ennyi idő múlva</span><time id="countdown"></time></div>
+        <div class="count"><span>A következő süti ennyi idő múlva elérhető:</span><time id="countdown"></time></div>
       </div>
     </div>
   </main>
@@ -684,7 +684,7 @@ function renderList(){
   $("tabAll").setAttribute("aria-pressed",!favOnly);$("tabFav").setAttribute("aria-pressed",favOnly);
   if(!items.length){
     const p=document.createElement("li");p.className="empty";p.style.cssText="background:none;border:0;display:block;color:var(--muted)";
-    p.textContent=favOnly?"Még nincs kedvenced. Koppints egy szívre.":"Még üres az üveg. Törd fel az első sütidet!";
+    p.textContent=favOnly?"Még nincs kedvenced.":"Még üres az üveg. Törd fel az első sütidet!";
     $("list").replaceChildren(p);return;
   }
   $("list").replaceChildren(...items.map(e=>{
