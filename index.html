@@ -1002,15 +1002,15 @@ const MILESTONES=[
   {id:"firstcookie",title:"Az első falat",desc:"Törd fel az első sütidet.",icon:ICON_COOKIE},
   {id:"favorite",title:"Kedvencem!",desc:"Jelölj meg először egy kedvencet.",icon:ICON_HEART},
   {id:"bonus",title:"Ragasztómester",desc:"Nézd meg a bónusz sütit.",icon:ICON_BONUS},
-  {id:"newyear",title:"Boldog új évet",desc:"Lásd az újévi témát.",icon:SEASON_ICON.newyear},
-  {id:"stpatrick",title:"Szerencse fel!",desc:"Lásd a Szent Patrik napi témát.",icon:SEASON_ICON.stpatrick},
-  {id:"easter",title:"Boldog Húsvétot",desc:"Lásd a húsvéti témát.",icon:SEASON_ICON.easter},
-  {id:"forradalom",title:"1956 emléke",desc:"Lásd az október 23-i témát.",icon:SEASON_ICON.forradalom},
-  {id:"halloween",title:"Boldog Halloweent",desc:"Lásd a halloweeni témát.",icon:SEASON_ICON.halloween},
-  {id:"christmas",title:"Boldog Karácsonyt",desc:"Lásd a karácsonyi témát.",icon:SEASON_ICON.christmas},
-  {id:"santa",title:"Láttam a Mikulást!",desc:"Kapd el a Mikulást, amikor átrepül.",icon:SEASON_ICON.christmas+'<path d="M3 3h6M2 7h4" stroke="#e8c468" stroke-width="1.6" stroke-linecap="round"/>'},
-  {id:"pumpkin",title:"Bú!",desc:"Lásd az ijesztő tököt.",icon:SEASON_ICON.halloween},
-  {id:"birthday",title:"Boldog szülinapot",desc:"Nézd meg a titkos születésnapi üzenetet.",icon:ICON_CAKE,secret:true,extra:true},
+  {id:"newyear",title:"Boldog új évet!",desc:"Légy jelen újévkor.",icon:SEASON_ICON.newyear},
+  {id:"stpatrick",title:"Szerencsés nap",desc:"Légy jelen Szent Patrik napján.",icon:SEASON_ICON.stpatrick},
+  {id:"easter",title:"Boldog Húsvétot!",desc:"Légy jelen húsvétkor.",icon:SEASON_ICON.easter},
+  {id:"forradalom",title:"1956 emléke",desc:"Légy jelen október 23.-án.",icon:SEASON_ICON.forradalom},
+  {id:"halloween",title:"Boldog Halloweent!",desc:"Légy jelen Halloweenkor.",icon:SEASON_ICON.halloween},
+  {id:"christmas",title:"Boldog Karácsonyt!",desc:"Légy jelen Karácsonykor.",icon:SEASON_ICON.christmas},
+  {id:"santa",title:"Láttam a Mikulást!",desc:"Nyomj Mikulásra, mikor meglátod.",icon:SEASON_ICON.christmas+'<path d="M3 3h6M2 7h4" stroke="#e8c468" stroke-width="1.6" stroke-linecap="round"/>'},
+  {id:"pumpkin",title:"Boo!",desc:"Tökre ijesztő!.",icon:SEASON_ICON.halloween},
+  {id:"birthday",title:"Különleges üzenet...",desc:"...Egy különleges embernek.",icon:ICON_CAKE,secret:true,extra:true},
   {id:"devpanel",title:"Kulisszák mögött",desc:"Juss be a teszt panelre.",icon:ICON_TOOL,secret:true,extra:true}
 ];
 // ami már korábban megtörtént, az is számít
@@ -1274,7 +1274,7 @@ function show(entry,animate){
   }
   renderChrome();renderSlip();tick();
 }
-const BONUS_TEXT = "Jó próbálkozás";
+const BONUS_TEXT = "Easter Egg :p";
 /* születésnapi süti: október 28-án a Befőttesüveg keresőjébe írt "Viktória" hozza elő (nem mentődik) */
 const BDAY_DATE = "10-28", BDAY_WORD = "viktoria", BDAY_TEXT = "Boldog születésnapot Vikiii!";
 let birthdayMode = false;
@@ -1418,11 +1418,13 @@ function crunch(){
 }
 
 /* ========== ÖSSZEILLESZTÉS HANGJA ========== */
-// Ha a HTML mellett van egy "fuse.mp3", azt játssza le, különben a saját effektet
-const FUSE_SOUND="fuse.mp3";
+const FUSE_SOUND="fuse.mp3", START=0.5; // másodperc
+const fuseAudio=new Audio(FUSE_SOUND);
+fuseAudio.preload="auto"; // előre letölti, hogy ne késsen
 function fuseSound(){
   if(state.muted)return;
-  try{new Audio(FUSE_SOUND).play().catch(darkPulse)}catch(e){darkPulse()}
+  fuseAudio.currentTime=START;
+  fuseAudio.play().catch(darkPulse);
 }
 function darkPulse(){
   if(state.muted||!ac)return;
