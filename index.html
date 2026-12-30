@@ -470,13 +470,13 @@ body[data-season="newyear"]::before{
     <button id="devBday" type="button">Születésnapi süti most</button>
     <button id="devResetFuse" type="button">Fusing reset</button>
     <h3>Effektek</h3>
-    <button id="devSanta" type="button">Mikulás most</button>
-    <button id="devPumpkin" type="button">Ijesztő tök most</button>
-    <button id="devMidnight" type="button">Éjfél most</button>
+    <button id="devSanta" type="button">mikulásEvent most</button>
+    <button id="devPumpkin" type="button"> tökEvent most</button>
+    <button id="devMidnight" type="button">éjfélEvent most</button>
     <h3>Téma</h3>
     <select id="devSeason" aria-label="Téma"
       style="min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:#1d1314;color:var(--cream);font:inherit">
-      <option value="auto">Téma: Auto</option>
+      <option value="auto">Auto</option>
       <option value="none">Alap</option>
       <option value="christmas">Karácsony</option>
       <option value="newyear">Szilveszter/Újév</option>
@@ -544,7 +544,7 @@ body[data-season="newyear"]::before{
 </div>
 
 <script>
-/*  TARTALOM (keress rá a címre: Ctrl+F)
+/*  TARTALOM
     1. STORAGE (FALLS BACK TO MEMORY)
     2. DATES AND BAG-SHUFFLED RANDOM PICK
     3. FORMATTING HELPER
@@ -632,12 +632,12 @@ const FORTUNES=[
   "Ahogyan a vasat emészti a rozsda, úgy emészti az irigyeket az irigység.",
   "Az irigységünk mindig tovább tart, mint azok boldogsága, akiket irigylünk.",
   "Gyakrabban szenvedünk a képzeletünkben, mint a valóságban.",
-  "Akinek van miért élnie, bármilyen „hogyan”-t elvisel",
+  "Akinek van miért élnie, bármilyen „hogyan”-t elvisel.",
   "Az ember az egyetlen teremtmény, aki nem hajlandó az lenni, ami.",
   "A világ számára lehet, hogy csak egy vagy; de egyvalaki számára te lehetsz a világ.",
   "És ha túl sokáig nézel a sötétbe, a sötét is visszanéz rád.",
   "Minél magasabbra szállsz, annál kisebbnek tűnsz azok szemében, akik nem tudnak repülni.",
-  "Akkor élsz, ha szenvedsz",
+  "Akkor élsz, ha szenvedsz.",
   
 ];
 
@@ -803,7 +803,7 @@ function applySeasonTheme(){
     }else if(badge){badge.remove();}
   }
 }
-/* ========== TÉMAVÁLTÓ ÁTMENET (hóvihar / denevérek) ========== */
+/* TÉMAVÁLTÓ ÁTMENET */
 const SEEN_SEASON_KEY="szerencsesuti.seenSeason.v1";
 function nextSeason(){
   const ov=getSeasonOverride();
