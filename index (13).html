@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<!--
+  Szia, kíváncsiskodó! Ha idáig eljutottál, jár érte valami.
+  Nyisd meg az oldalt, a böngésző konzoljába pedig írd be:  feltorom("suti")
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Szerencsesüti</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Napi szerencsesüti">
+<meta name="theme-color" content="#1d1314">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Szerencsesüti">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{
+  --bg:#1d1314;--cream:#f4e8cc;--paper:#f6ecd4;--gold:#e7bd70;--ink:#3a2520;--red:#a5322c;
+  --muted:#b59f8d;--line:rgba(244,232,204,.14);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:var(--serif);color:var(--cream);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 55% at 50% 42%,rgba(var(--glow,150,48,40),var(--glow-a,.34)),transparent 70%),
+             radial-gradient(ellipse 120% 90% at 50% 50%,transparent 45%,rgba(0,0,0,var(--shade,.55)));}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.13;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+.picker-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.picker{width:100%;max-width:520px;max-height:72dvh;background:var(--panel,#291a1a);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+.picker-top{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line)}
+.picker-top input{flex:1;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit}
+.picker-top button{min-height:42px;padding:0 12px;color:var(--muted)}
+.picker-date{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.picker-date input{min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit;font-size:16px;color-scheme:dark;user-select:text;-webkit-user-select:text}
+.picker-list{overflow-y:auto;list-style:none;padding:6px}
+.picker-list button{width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-size:.92rem;line-height:1.35;color:var(--cream)}
+.picker-list button:hover,.picker-list button:active{background:rgba(231,189,112,.14)}
+.picker-list small{color:var(--muted);margin-right:8px}
+
+#app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:10px 12px;gap:8px}
+.brand{grid-column:2;text-align:center}
+.brand h1{font-weight:400;font-size:1.15rem;letter-spacing:.14em;color:var(--gold)}
+.brand p{font-size:.78rem;color:var(--muted);margin-top:2px;min-height:1.1em}
+.icon{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);flex:none;font-size:.85rem;letter-spacing:.06em}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;padding:0 18px;scrollbar-width:none}
+.wrap{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;z-index:15;width:min(88vw,360px,56dvh);aspect-ratio:4/3;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.opened .stage{width:min(66vw,260px,30dvh);z-index:15}
+.opened main{overflow:visible}
+.opened .wrap{overflow:visible}
+.float{position:absolute;inset:0}
+.idle .float{animation:float 4.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(5px) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+#cookieBtn{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+#cookieBtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+#cookieBtn[aria-disabled=true]{cursor:default}
+.opened #cookieBtn{touch-action:none}
+#cookie{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+#cookie{touch-action:none}
+.half{
+  transition:transform .75s cubic-bezier(.17,.89,.32,1.22);
+  transform-box:view-box;
+  --dx:0px;--dy:0px;--rot:0deg;
+}
+.halfL{transform-origin:95px 130px}.halfR{transform-origin:225px 130px}
+.opened .half{cursor:grab;touch-action:none}
+.opened .half.dragging{cursor:grabbing;transition:none}
+.opened .halfL{transform:translate(calc(-34px + var(--dx)),calc(8px + var(--dy))) rotate(calc(-19deg + var(--rot)))}
+.opened .halfR{transform:translate(calc(34px + var(--dx)),calc(14px + var(--dy))) rotate(calc(22deg + var(--rot)))}
+.opened .half.returning{transition:transform .62s cubic-bezier(.2,.95,.25,1.15)}
+.opened .half.active-top{filter:drop-shadow(0 24px 26px rgba(0,0,0,.6)) brightness(1.03)}
+.edge{opacity:0}.opened .edge{opacity:1}
+.idle .half{opacity:0}.opened .whole{display:none}
+.tap .float{animation:tap .14s ease-in forwards}
+@keyframes tap{to{transform:scale(.93,.9)}}
+#crumbs{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}
+.crumb{position:absolute;background:var(--c);border-radius:40% 55% 35% 60%}
+.shadow{width:44%;height:12px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px);margin-top:-6px}
+.idle .shadow{animation:shadow 4.2s ease-in-out infinite}
+@keyframes shadow{0%,100%{transform:scale(1.08);opacity:.9}50%{transform:scale(.82);opacity:.55}}
+
+.prompt{margin-top:34px;text-align:center}
+.prompt strong{display:block;font-weight:400;font-style:italic;font-size:1.25rem}
+.prompt span{display:block;font-size:.82rem;color:var(--muted);margin-top:6px}
+
+.slipwrap{position:relative;z-index:10;width:100%;max-width:400px;margin-top:26px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.slip{position:relative;color:var(--ink);padding:9px;transform:rotate(-.8deg);
+  background:var(--paper) linear-gradient(101deg,transparent 0 17%,rgba(120,80,40,.09) 18%,rgba(255,255,255,.5) 19%,transparent 27% 52%,rgba(120,80,40,.07) 53%,transparent 61% 78%,rgba(255,255,255,.45) 79%,rgba(120,80,40,.08) 80%,transparent 90%);
+  clip-path:polygon(0 2%,7% 0,21% 1.6%,38% 0,55% 1.4%,72% .2%,88% 1.8%,100% 0,99.2% 24%,100% 51%,99% 77%,100% 99%,86% 100%,69% 98.4%,50% 100%,33% 98.6%,16% 100%,0 98%,.9% 73%,0 47%,1% 22%)}
+.slip .in{border:1.5px solid var(--red);outline:.5px solid var(--red);outline-offset:-5px;padding:22px 18px 18px;text-align:center}
+.slip.bonus-slip .in{border-color:#c89838;outline-color:#c89838}
+.slip p.f{font-size:clamp(1.15rem,5.2vw,1.4rem);line-height:1.38;text-wrap:balance;user-select:text;-webkit-user-select:text}
+.slip.prank-slip p.f{font-size:3.2rem}
+.slip.prank-slip .meta{display:none}
+.slip .cite{display:block;margin-top:6px;font-size:.76rem;color:rgba(58,37,32,.58);letter-spacing:.04em}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:.72rem;opacity:.65;text-transform:uppercase;letter-spacing:.08em}
+.slip.animate{animation:slide 1s .34s cubic-bezier(.2,.85,.25,1) both}
+@keyframes slide{from{transform:translateX(-105vw) rotate(-7deg)}to{transform:translateX(0) rotate(-.8deg)}}
+
+/* az élet értelme */
+.slip.torn-right{
+  clip-path:polygon(
+    0 2%,7% 0,21% 1.6%,38% 0,50% 0%,
+    37% 100%,
+    28% 98.6%,14% 100%,0 98%,.9% 73%,0 47%,1% 22%
+  );
+  background:var(--paper) linear-gradient(101deg,transparent 0 17%,rgba(120,80,40,.09) 18%,rgba(255,255,255,.5) 19%,transparent 27% 52%,rgba(120,80,40,.07) 53%,transparent 61% 78%,rgba(255,255,255,.45) 79%,rgba(120,80,40,.08) 80%,transparent 90%);
+  padding-right:28px;
+}
+.slip.torn-right::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(
+    to top right,
+    transparent 35%,
+    rgba(58,37,32,.22) 38.5%,
+    rgba(255,255,255,.55) 39.8%,
+    transparent 43%
+  );
+  opacity:.65;
+}
+.slip.torn-right .in{
+  border-right:0;
+  text-align:left;
+  padding-right:26px;
+}
+.slip.torn-right .meta{
+  justify-content:flex-start;
+  gap:14px;
+}
+
+.after{display:flex;flex-direction:column;align-items:center;margin-top:20px;gap:14px;padding-bottom:6px}
+.after-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.pill-ghost{border-color:var(--line);color:var(--cream)}
+.stage.fusing{z-index:35}
+.stage.fusing::before{
+  content:"";position:absolute;inset:-28%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,228,155,.55) 0%,rgba(231,189,112,.22) 42%,transparent 72%);
+  animation:fuseHalo .95s cubic-bezier(.16,1,.3,1) both;
+}
+.stage.fusing .float{animation:fuseDrama .95s cubic-bezier(.16,1,.3,1) both}
+.stage.fusing .halfL{transition:transform .68s cubic-bezier(.18,1.18,.28,1)!important;transform:translate(4px,-2px) rotate(14deg) scale(1.14)!important}
+.stage.fusing .halfR{transition:transform .68s cubic-bezier(.18,1.18,.28,1)!important;transform:translate(-4px,2px) rotate(-16deg) scale(1.14)!important}
+@keyframes fuseHalo{
+  0%{opacity:0;transform:scale(.4) rotate(0deg)}
+  45%{opacity:1;transform:scale(1.25) rotate(90deg)}
+  100%{opacity:0;transform:scale(1.65) rotate(180deg)}
+}
+@keyframes fuseDrama{
+  0%{transform:translateY(0) scale(.92) rotate(0deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.45)) brightness(1)}
+  22%{transform:translateY(-14px) scale(1.12) rotate(-6deg);filter:drop-shadow(0 0 26px rgba(231,189,112,.65)) brightness(1.15)}
+  48%{transform:translateY(4px) scale(1.22) rotate(7deg);filter:drop-shadow(0 0 46px rgba(255,232,168,.95)) brightness(1.42)}
+  72%{transform:translateY(-8px) scale(1.04) rotate(-3deg);filter:drop-shadow(0 0 32px rgba(231,189,112,.7)) brightness(1.2)}
+  100%{transform:translateY(0) scale(1) rotate(0deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.45)) brightness(1)}
+}
+.after.animate{animation:fade .6s 1.1s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.pill{min-height:48px;padding:0 24px;border-radius:99px;border:1px solid rgba(231,189,112,.5);color:var(--gold);letter-spacing:.03em}
+.pill:active{background:rgba(231,189,112,.14)}
+.count{text-align:center;color:var(--muted);font-size:.82rem}
+.count time{display:block;font-size:1.65rem;color:var(--cream);font-variant-numeric:tabular-nums;letter-spacing:.06em;margin-top:2px}
+
+footer{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 10px;gap:8px}
+.jarbtn{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 6px;color:var(--cream)}
+.jarbtn svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.6}
+.jarbtn small{color:var(--muted)}
+.streak{font-size:.85rem;color:var(--muted);text-align:center}
+.devdot{min-width:48px;height:48px;color:var(--cream);background:rgba(20,12,13,.85);border:1px solid var(--line);border-radius:10px;opacity:.92;font-size:.75rem}
+.devbar{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(280px,82vw);display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(24,15,16,.97);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(0,0,0,.45)}
+.devbar[hidden]{display:none}
+#devShade{position:fixed;inset:0;z-index:59;cursor:pointer}
+.devbar[hidden]+#devShade{display:none}
+.devbar>*{flex:none!important;width:100%}
+.devbar h3{margin:10px 0 0;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.devbar button{min-height:44px;padding:0 14px;border:1px dashed var(--line);border-radius:10px;font-size:.8rem;color:var(--muted)}
+.devbar button:active{background:var(--gold);border:1px solid var(--gold);color:var(--ink);transform:scale(.97)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.drawer{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;height:82vh;height:82dvh;z-index:21;
+  background:var(--panel,#291a1a);border-radius:24px 24px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;
+  transform:translateY(105%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.85,.25,1),visibility 0s .42s}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .drawer{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.85,.25,1)}
+.dhead{touch-action:none;padding:8px 14px 4px}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 6px}
+.drow{display:flex;align-items:center;justify-content:space-between}
+.drow h2{font-weight:400;font-size:1.25rem;color:var(--gold);padding-left:4px}
+.tabs{display:flex;gap:8px;padding:0 16px 10px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+
+.jar-search{flex:none;margin:0 16px 10px;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+
+/* Gallery grid for Befőttesüveg */
+.list{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 16px calc(24px + env(safe-area-inset-bottom));
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-content:start;
+  grid-auto-rows:max-content;
+  min-height:0;
+}
+.list li.card{
+  position:relative;
+  background:#1d1314;
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  padding:0;
+  margin:0;
+  display:block;
+}
+.list li.card::before{content:"";display:block;padding-top:177.78%} /* 9:16 */
+.list li.card .open-card{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  padding:0;
+}
+.list li.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.list li.card .card-date{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  padding:16px 8px 6px;
+  font-size:.7rem;
+  letter-spacing:.06em;
+  color:var(--cream);
+  background:linear-gradient(to top,rgba(0,0,0,.72),transparent);
+  pointer-events:none;
+  text-align:center;
+}
+.list li.card .heart{
+  position:absolute;
+  top:6px;
+  right:6px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:rgba(29,19,20,.65);
+  backdrop-filter:blur(4px);
+  display:grid;
+  place-items:center;
+}
+.heart svg{width:20px;height:20px;fill:none;stroke:var(--cream);stroke-width:1.8}
+.heart[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.empty{
+  grid-column:1/-1;
+  text-align:center;color:var(--muted);margin-top:48px;font-style:italic;padding:0 24px;
+  background:none;border:0;display:block;
+}
+
+/* Lightbox modal for tapped jar card */
+.lightbox-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:48;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px 18px calc(20px v(safe-area-inset-bottom));
+  gap:16px;
+}
+.lightbox-bg img{
+  max-height:72dvh;
+  max-width:100%;
+  border-radius:14px;
+  border:1px solidtosyeszámjesjeox-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+.lightbox-actions{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.shake{animation:shake .42s linear}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-7px,3px) rotate(-.6deg)}30%{transform:translate(6px,-4px) rotate(.5deg)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}78%{transform:translate(-2px,0)}}
+@media (prefers-reduced-motion:reduce){
+  .float,.shadow,.shake,.slip.animate,.after.animate{animation:none!important}
+  .half,.stage,.drawer{transition:none!important}
+}
+
+.gate-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:45;display:flex;align-items:center;justify-content:center;padding:18px}
+.gate{width:100%;max-width:340px;background:var(--panel,#291a1a);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gate input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.28);color:var(--cream);font:inherit}
+.gate-row{display:flex;justify-content:flex-end;gap:8px}
+.gate-row button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);color:var(--cream)}
+
+.settings{max-height:100%;overflow-y:auto}
+.settings>*{flex:none}
+.settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;font-size:.92rem;cursor:pointer}
+.settings input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--gold)}
+.swatches{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.swatches button{flex:1;min-height:52px;border-radius:10px;border:1px solid var(--line);font-size:.75rem;color:#f4e8cc}
+.swatches button[aria-pressed=true]{border:2px solid var(--gold)}
+.settings h2{font-weight:400;font-size:1.2rem;color:var(--gold)}
+.settings p{font-size:.85rem;color:var(--muted);text-align:center;line-height:1.4}
+
+/* ---------- mérföldkövek ---------- */
+.mile-bg{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.55);cursor:pointer}
+.miles{cursor:default;height:100%;width:min(320px,86vw);overflow-y:auto;background:var(--panel,#291a1a);border-right:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 16px;animation:milesIn .3s cubic-bezier(.2,.85,.25,1)}
+@keyframes milesIn{from{transform:translateX(-100%)}}
+.miles h2{font-weight:400;font-size:1.2rem;color:var(--gold)}
+.miles li.group{opacity:1;border:0;padding:8px 2px 0;justify-content:space-between;align-items:baseline}
+.miles li.group h3{font-weight:400;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cream)}
+.miles li.group span{font-size:.8rem;color:var(--muted)}
+.miles ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.miles li{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;opacity:.55}
+.miles li svg{width:34px;height:34px;flex:none;filter:grayscale(1)}
+.miles li.done{opacity:1;border-color:var(--gold)}
+.miles li.done svg{filter:none}
+.miles b,.miles span,.miles small{display:block;font-weight:400}
+.miles span{font-size:.8rem;color:var(--muted)}
+.miles small{font-size:.72rem;margin-top:4px;color:var(--gold)}
+.toast{position:fixed;z-index:80;top:calc(10px + env(safe-area-inset-top,0px));right:8px;display:flex;align-items:center;gap:12px;min-width:240px;max-width:calc(100vw - 16px);padding:10px 14px;pointer-events:none;
+  background:#212121;border:3px solid #555;box-shadow:0 0 0 2px #000,0 8px 20px rgba(0,0,0,.5);border-radius:4px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:#fff;text-shadow:2px 2px 0 #000;animation:toast 4.2s both}
+.toast svg{width:34px;height:34px;flex:none}
+.toast b{display:block;color:#ffff55}
+@keyframes toast{0%{transform:translateX(120%)}10%,88%{transform:translateX(0)}100%{transform:translateX(120%)}}
+
+/* ---------- seasonal themes ---------- */
+body[data-season="mensday"]{--stache:inline}
+.season-badge{
+  display:block;width:max-content;margin:4px auto 0;padding:1px 9px;border-radius:999px;
+  font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--gold);vertical-align:middle;
+}
+.season-badge svg{width:17px;height:17px;margin-right:4px;vertical-align:-4px;overflow:visible}
+.nycount{position:fixed;inset:0;z-index:45;display:grid;place-items:center;pointer-events:none;background:rgba(5,6,16,.72)}
+.nycount strong{font-weight:400;font-size:min(46vw,220px);line-height:1;font-variant-numeric:tabular-nums;color:#f0cb69;text-shadow:0 0 34px rgba(240,203,105,.75),0 4px 14px #000}
+body.cutscene .after .count{visibility:hidden}
+.midnight{position:fixed;inset:0;background:rgba(5,6,16,.62);z-index:46;pointer-events:none;display:grid;place-items:center;animation:midnight 9s both}
+.midnight canvas{position:absolute;inset:0;width:100%;height:100%}
+.midnight strong{position:relative;font-weight:400;font-size:clamp(2rem,11vw,3.2rem);line-height:1.25;text-align:center;color:#f0cb69;text-shadow:0 0 24px rgba(240,203,105,.8),0 3px 10px #000}
+@keyframes midnight{0%{opacity:0}5%,85%{opacity:1}100%{opacity:0}}
+.santa{position:fixed;left:0;top:12%;width:min(92vw,440px);z-index:26;pointer-events:none}
+.spooky{position:absolute;left:11%;top:-45%;width:78%;pointer-events:none;filter:drop-shadow(0 0 26px rgba(255,120,20,.6))}
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:25}
+
+
+#mileList li:not(.group){position:relative;padding-top:24px}
+.diff{position:absolute;top:6px;right:8px;font-size:.62rem;font-style:normal;padding:1px 7px;border:1px solid currentColor;border-radius:999px}
+.diff.d0{color:#5fe0c0}.diff.d1{color:#7cc65a}.diff.d2{color:#f0cb69}.diff.d3{color:#ff9f5a}.diff.d4{color:#ff6b6b}.diff.d5{color:#c9a2ff}
+.miles{overscroll-behavior:contain}
+#deepZone{height:0;overflow:hidden;transition:height .25s}
+#deepBtn{width:100%;height:100px;margin-top:10px;border:1px dashed var(--gold);border-radius:12px;background:transparent;color:var(--gold);font:inherit;cursor:pointer}
+.sleep{display:none}
+#cookie{overflow:visible}
+#cookie.asleep .sleep{display:inline}
+.sleep .z{animation:snore 2.4s ease-in-out infinite;opacity:0}
+.sleep .z:nth-child(2){animation-delay:.5s}.sleep .z:nth-child(3){animation-delay:1s}
+@keyframes snore{30%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.sleep .z{animation:none;opacity:1}}
+.devbar details>div{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.devbar summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:.8rem;color:var(--gold)}
+.devbar summary::after{content:"+"}.devbar details[open] summary::after{content:"−"}
+.jar-note{grid-column:1/-1;list-style:none;text-align:center;font-size:.75rem;color:var(--muted);padding:0 8px}
+
+:root{--nav:calc(62px + env(safe-area-inset-bottom,0px))}
+#app{height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav))}
+.streak{font-size:1.05rem;color:var(--cream);white-space:nowrap}
+#jarBtn,#setBtn,#mileBtn{display:none!important}
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;z-index:42;background:var(--panel,#291a1a);border-top:1px solid var(--line)}
+#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.62rem;color:var(--muted)}
+#tabs button[aria-current=page]{color:var(--gold)}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body:has(#lightboxBg:not([hidden])) #tabs{display:none}
+.drawer{bottom:var(--nav);height:calc(100vh - var(--nav) - 32px);height:calc(100dvh - var(--nav) - 32px)}
+.mile-bg,#setBg,#profBg{bottom:var(--nav)}
+.miles{width:100%;max-width:520px;margin:0 auto;border:0}
+#setBg,#profBg{padding:0;background:var(--bg)}
+#setBg .gate,#profBg .gate{max-width:520px;height:100%;overflow-y:auto;border:0;border-radius:0}
+#profBg input{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit;user-select:text;-webkit-user-select:text}
+#greet{font-style:italic;font-size:1.15rem;color:var(--gold);margin-bottom:14px;text-align:center;overflow-wrap:anywhere}
+#mileProg{display:flex;justify-content:space-between;font-size:.92rem}
+#mileBar{-webkit-appearance:none;appearance:none;width:100%;height:14px;flex:none;border:0;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.35)}
+#mileBar::-webkit-progress-bar{background:rgba(0,0,0,.35)}
+#mileBar::-webkit-progress-value{background:var(--gold);border-radius:99px}
+#mileBar::-moz-progress-bar{background:var(--gold)}
+#devPick summary{min-height:44px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:.8rem;color:var(--muted);cursor:pointer}
+#devPick label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:.8rem}
+#devPick input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
+#welcome{position:fixed;inset:0;z-index:48;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#welcome input{width:100%;max-width:300px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:var(--cream);font:inherit;user-select:text;-webkit-user-select:text}
+#boss{position:fixed;inset:0;z-index:48;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+#pie{font-size:5rem}
+#pie.hit{animation:hit .2s}
+@keyframes hit{50%{transform:translateX(9px) rotate(9deg) scale(.9)}}
+#hp{-webkit-appearance:none;appearance:none;width:100%;max-width:300px;height:16px;border:0;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.4)}
+#hp::-webkit-progress-bar{background:rgba(0,0,0,.4)}
+#hp::-webkit-progress-value{background:#d94e45}
+#typed{width:100%;max-width:300px;min-height:1.4em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;direction:rtl}
+#pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+#pad button{min-height:52px;font-size:1.4rem;border:1px solid var(--line);border-radius:12px}
+#pad button:last-child{grid-column:2}
+#memorial{position:fixed;inset:0;z-index:48;background:#0d0b0b;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:24px;overflow-y:auto;text-align:center;line-height:1.55}
+#flag{flex:none;width:210px;height:126px;background:linear-gradient(#ce2939 33.3%,#fff 33.3% 66.6%,#477050 66.6%);position:relative}
+#flag::after{content:"";position:absolute;width:58px;height:58px;left:76px;top:34px;border-radius:50%;background:#0d0b0b}
+#memorial p{max-width:340px}
+#game{position:fixed;inset:0;z-index:48;background:#79c9e8}
+#game canvas{display:block;width:100%;height:100%;touch-action:none}
+#gameClose{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:44px;height:44px;border-radius:50%;background:rgba(29,19,20,.75);color:#fff;font-size:1.2rem}
+</style>
+</head>
+<body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div id="app" class="idle">
+  <header>
+    <div class="streak" id="streak" style="grid-column:1;grid-row:1"></div>
+    <button class="icon" id="mileBtn" aria-label="Mérföldkövek" style="grid-column:1"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8M10 17h4v3h-4z"/></svg></button>
+    <div class="brand"><h1>Szerencsesüti</h1><p id="today"></p></div>
+    <button class="icon" id="muteBtn" aria-label="Hang ki/be"></button>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p id="greet" hidden></p>
+      <div class="stage">
+        <div class="float">
+          <div id="cookieBtn" role="button" tabindex="0" aria-label="Törd fel a sütit">
+            <svg id="cookie" viewBox="0 0 320 240" aria-hidden="true">
+              <defs>
+                <radialGradient id="dough" cx="42%" cy="28%" r="80%">
+                  <stop offset="0" stop-color="#ffe9ae"/><stop offset=".45" stop-color="#efc168"/><stop offset="1" stop-color="#b5712e"/>
+                </radialGradient>
+                <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#d9994a" stop-opacity=".15"/><stop offset="1" stop-color="#8d4f1d" stop-opacity=".75"/>
+                </linearGradient>
+                <clipPath id="clipL"><polygon points="-20,-20 163,-20 163,38 151,58 169,77 153,96 166,114 160,132 160,260 -20,260"/></clipPath>
+                <clipPath id="clipR"><polygon points="340,-20 163,-20 163,38 151,58 169,77 153,96 166,114 160,132 160,260 340,260"/></clipPath>
+              </defs>
+              <use class="whole" href="#body"/>
+              <g class="half halfL"><g clip-path="url(#clipL)"><use href="#body"/></g>
+                <path class="edge" d="M162 41 151 58 169 77 153 96 166 114 160 132" fill="none" stroke="#fff0c4" stroke-width="4" stroke-linejoin="round"/></g>
+              <g class="half halfR"><g clip-path="url(#clipR)"><use href="#body"/></g>
+                <path class="edge" d="M162 41 151 58 169 77 153 96 166 114 160 132" fill="none" stroke="#fff0c4" stroke-width="4" stroke-linejoin="round"/></g>
+              <g class="sleep" pointer-events="none">
+                <path d="M112 54C120 12 164 -2 196 14C226 28 238 52 240 78C224 58 212 52 204 54Z" fill="#5a6fc0"/>
+                <path d="M108 58Q158 28 208 52" fill="none" stroke="#f4efff" stroke-width="14" stroke-linecap="round"/>
+                <circle cx="241" cy="84" r="11" fill="#f4efff"/>
+                <g fill="#f4efff" font-family="Georgia,serif" font-weight="bold">
+                  <text class="z" x="248" y="52" font-size="18">z</text><text class="z" x="266" y="34" font-size="24">z</text><text class="z" x="286" y="14" font-size="30">Z</text>
+                </g>
+              </g>
+              <defs>
+                <g id="body">
+                  <path id="pShell" fill="url(#dough)" d="M36 178C18 122 62 52 134 41Q160 37 186 41C258 52 302 122 284 178C277 200 254 209 232 200C202 188 181 166 160 132C139 166 118 188 88 200C66 209 43 200 36 178Z"/>
+                  <path id="pFlapL" fill="url(#flap)" d="M160 132C139 166 118 188 88 200C66 209 43 200 36 178C62 188 82 178 100 158C118 137 140 126 160 132Z"/>
+                  <path id="pFlapR" fill="url(#flap)" d="M160 132C181 166 202 188 232 200C254 209 277 200 284 178C258 188 238 178 220 158C202 137 180 126 160 132Z"/>
+                  <path d="M38 177C62 188 82 178 100 158C118 137 140 126 160 132C180 126 202 137 220 158C238 178 258 188 282 177" fill="none" stroke="#fbdc95" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M160 130C157 112 158 96 161 80" fill="none" stroke="#a9682a" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+                  <path d="M62 112C78 80 106 61 138 55" fill="none" stroke="#fff6d5" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+                  <g fill="#9c5a22" opacity=".35"><circle cx="86" cy="122" r="2.4"/><circle cx="112" cy="90" r="1.6"/><circle cx="208" cy="76" r="2"/><circle cx="246" cy="128" r="2.6"/><circle cx="224" cy="106" r="1.4"/><circle cx="58" cy="158" r="1.8"/><circle cx="262" cy="160" r="1.5"/><circle cx="190" cy="104" r="1.2"/></g>
+                  <path id="pStache" fill="#3b2416" style="display:var(--stache,none)" d="M160 108C176 90 190 122 208 104C216 96 226 96 232 100C228 124 208 136 188 130C176 127 166 122 160 118C154 122 144 127 132 130C112 136 92 124 88 100C94 96 104 96 112 104C130 122 144 90 160 108Z"/>
+                </g>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div id="crumbs"></div>
+      </div>
+      <div class="shadow"></div>
+
+      <div class="prompt" id="prompt"><strong>Törd fel a mai sütidet</strong><span>Koppints a sütire</span></div>
+
+      <div aria-live="polite" style="width:100%;display:flex;justify-content:center">
+        <div class="slipwrap" id="slipwrap" hidden>
+          <div class="slip" id="slip"><div class="in">
+            <p class="f" id="fMain"></p>
+            <div class="meta"><span id="slipDate"></span><span id="slipTag"></span></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="after" id="after" hidden>
+        <div class="after-actions">
+          <button class="pill" id="shareBtn">Megosztás képként</button>
+          <button class="pill pill-ghost" id="backTodayBtn" type="button" hidden>Vissza a mai sütire</button>
+        </div>
+        <div class="count"><span>A következő süti ennyi idő múlva elérhető:</span><time id="countdown"></time></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="devbar" id="devbar" hidden>
+    <button id="devClose" type="button">✕ Bezárás</button>
+    <h3>Süti</h3>
+    <button id="devNext" type="button">Másik süti kipróbálása</button>
+    <button id="devBack" type="button">Vissza a mai sütihez</button>
+    <input id="devText" type="text" placeholder="Szöveg..."
+      style="flex:1;min-width:130px;min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit">
+    <button id="devOpen" type="button">Megnéz</button>
+    <button id="devAdd" type="button">Cetli hozzáadása</button>
+    <button id="devTake" type="button">Cetli elvevése</button>
+    <details id="devPick"><summary>Mérföldkövek egyenként</summary><div></div></details>
+<button id="devMiles" type="button">Mérföldkövek törlése</button>
+    <button id="devBday" type="button">Születésnapi süti most</button>
+    <button id="devResetFuse" type="button">Fusing reset</button>
+    <button id="devSleep" type="button">Álmos süti most</button>
+    <button id="devPrank" type="button">Bolondok napi süti most</button>
+    <button id="devVac" type="button">Vakáció betűzés: következő</button>
+    <h3>Időgép</h3>
+    <input id="devWarpAt" type="datetime-local" aria-label="Teszt dátum és idő" style="min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit">
+    <button id="devWarpGo" type="button">Ugrás erre az időre</button>
+    <button id="devWarpEnd" type="button">Vissza a valós időbe</button>
+    <button id="devNextDay" type="button">Következő nap</button>
+    <button type="button" data-warp="1111">11:11</button>
+    <button type="button" data-warp="2222">22:22</button>
+    <button type="button" data-warp="midnight">Éjfél előtt 30 mp</button>
+    <button type="button" data-warp="fri13">Péntek 13</button>
+    <button type="button" data-warp="pi">Pí nap</button>
+    <button type="button" data-warp="palin">Palindrom nap</button>
+    <h3>Üveg feltöltése</h3>
+    <button type="button" data-fill="10">+10 tesztsüti</button>
+    <button type="button" data-fill="50">+50 tesztsüti</button>
+    <button type="button" data-fill="100">+100 tesztsüti</button>
+    <h3>Effektek</h3>
+    <button id="devSanta" type="button">mikulásEvent most</button>
+    <button id="devPumpkin" type="button"> tökEvent most</button>
+    <button id="devMidnight" type="button">éjfélEvent most</button>
+    <h3>Téma</h3>
+    <select id="devSeason" aria-label="Téma"
+      style="min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:#1d1314;color:var(--cream);font:inherit">
+      <option value="auto">Auto</option>
+      <option value="none">Alap</option>
+      <option value="christmas">Karácsony</option>
+      <option value="newyear">Szilveszter/Újév (dec. 31- jan. 1.)</option>
+      <option value="stpatrick">Szent Patrik napja</option>
+      <option value="forradalom">1956 (okt. 23.)</option>
+      <option value="valentine">Valentin-nap (febr. 14.)</option>
+      <option value="womensday">Nemzetközi Nőnap (márc. 8.)</option>
+      <option value="piday">Pí napja (márc. 14.)</option>
+      <option value="aprilfools">Bolondok napja (ápr. 1.)</option>
+      <option value="earthday">Föld világnapja (ápr. 22.)</option>
+      <option value="summer">Vakáció (jún. 15. – aug. 31.)</option>
+      <option value="mothersday">Anyák napja</option>
+      <option value="fathersday">Apák napja</option>
+      <option value="singlesday">Szinglik napja (nov. 11.)</option>
+      <option value="mensday">Nemzetközi Férfinap (nov. 19.)</option>
+      <option value="easter">Húsvét</option>
+      <option value="halloween">Halloween</option>
+    </select>
+  </div>
+  <div id="devShade"></div>
+
+  <footer>
+    <button class="jarbtn" id="jarBtn"><svg viewBox="0 0 24 24"><path d="M7 3h10M8 3v3c-2 1-3 2.500-3 4.500V19a2 2 0 002 2h10a2 2 0 002-2v-8.500c0-2-1-3.500-3-4.500V3M9 13h6M9 16h4"/></svg><span>Befőttesüveg</span><small id="jarCount"></small></button>
+    <button class="devdot" id="devToggle" aria-label="Fejlesztői eszközök" aria-expanded="false" hidden>teszt</button>
+    <button class="icon" id="setBtn" type="button" aria-label="Beállítások"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  </footer>
+</div>
+
+<div id="sheet">
+  <div class="scrim" id="scrim"></div>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="jarTitle">
+    <div class="dhead" id="dhead">
+      <div class="grab"></div>
+      <div class="drow"><h2 id="jarTitle">Befőttesüveg</h2><button class="icon" id="closeBtn" aria-label="Bezárás"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </div>
+    <div class="tabs"><button id="tabAll">Mind</button><button id="tabFav">Kedvencek</button></div>
+    <input class="jar-search" id="jarSearch" type="search" placeholder="Keresés a sütik között..." aria-label="Keresés a sütik között" autocomplete="off">
+    <ul class="list" id="list"></ul>
+  </section>
+</div>
+
+<div class="mile-bg" id="mileBg" hidden>
+  <aside class="miles" role="dialog" aria-modal="true" aria-label="Mérföldkövek">
+    <div class="drow"><h2>Mérföldkövek</h2><button class="icon" id="mileClose" aria-label="Bezárás"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ul id="mileList"></ul>
+    <div id="deepZone"><button id="deepBtn" type="button" tabindex="-1">Te meg hogy találtál ide?<br>Koppints!</button></div>
+  </aside>
+</div>
+
+<div class="lightbox-bg" id="lightboxBg" hidden role="dialog" aria-modal="true" aria-label="Süti kártya előnézet">
+  <img id="lightboxImg" alt="Szerencsesüti kártya">
+  <div class="lightbox-actions">
+    <button class="pill" id="lightboxShare" type="button">Megosztás képként</button>
+    <button class="pill" id="lightboxClose" type="button" style="border-color:var(--line);color:var(--muted)">Bezár</button>
+  </div>
+</div>
+
+<div class="gate-bg" id="gateBg" hidden>
+  <div class="gate" id="gateForm">
+    <input id="gateInput" type="password" aria-label="Input" autocomplete="off">
+    <div class="gate-row">
+      <button id="gateOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="gate-bg" id="setBg" hidden>
+  <div class="gate settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="drow"><h2 id="setTitle">Beállítások</h2><button class="icon" id="setClose" type="button" aria-label="Bezárás"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label><span>Effektek (hulló díszek, intrók)</span><input id="prefFx" type="checkbox"></label>
+    <label><span>Rezgés</span><input id="prefVib" type="checkbox"></label>
+    <label><span>Évszakos témák</span><input id="prefSeasons" type="checkbox"></label>
+    <div class="swatches" id="swatches" role="group" aria-label="Alap téma színe"></div>
+    <button class="pill pill-ghost" id="notifBtn" type="button">Napi értesítés bekapcsolása</button>
+<button class="pill pill-ghost" id="replayBtn" type="button">Ünnepi intró újra</button>
+    <p>A sütijeid csak ezen az eszközön vannak. Ments róluk néha egy másolatot.</p>
+    <button class="pill" id="exportBtn" type="button">Mentés fájlba</button>
+    <button class="pill pill-ghost" id="importBtn" type="button">Visszatöltés fájlból</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <p>Kaptál titkos kódot? Írd be ide.</p>
+    <input id="codeInput" type="text" aria-label="Titkos kód" autocomplete="off" autocapitalize="characters" placeholder="SUTI-XXXXX-XXXXX" style="min-height:44px;padding:0 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit">
+    <button class="pill pill-ghost" id="codeBtn" type="button">Beváltás</button>
+    <p id="codeMsg" role="status"></p>
+    <button class="pill pill-ghost" id="wipeBtn" type="button">Minden adat törlése</button>
+    <p id="setMsg" role="status"></p>
+  </div>
+</div>
+
+<div class="picker-bg" id="pickerBg" hidden>
+  <div class="picker" role="dialog" aria-modal="true" aria-label="Süti választó">
+    <div class="picker-top">
+      <input id="pickerSearch" type="search" placeholder="Keresés a mondatok között...">
+      <button id="pickerClose" type="button">Bezár</button>
+    </div>
+    <label class="picker-date" id="pickerDateRow" hidden>Melyik napra? <input type="date" id="pickerDate"></label>
+    <ul class="picker-list" id="pickerList"></ul>
+  </div>
+</div>
+
+<script>
+/* ========== IDŐGÉP (teszt) ========== */
+const WARP_KEY="szerencsesuti.timewarp.v1";
+let warp=null;
+try{warp=JSON.parse(localStorage.getItem(WARP_KEY))}catch(e){}
+if(warp&&Number.isFinite(warp.off)){
+  const Real=Date,off=warp.off;
+  window.Date=class extends Real{
+    constructor(...a){if(a.length)super(...a);else super(Real.now()+off)}
+    static now(){return Real.now()+off}
+  };
+}else warp=null;
+
+/*  TARTALOM
+    1. STORAGE (FALLS BACK TO MEMORY)
+    2. DATES AND BAG-SHUFFLED RANDOM PICK
+    3. FORMATTING HELPER
+    4. SEASONAL THEMES & FORTUNES
+    5. UI
+    6. CRACK
+    7. PROCEDURAL CRUNCH
+    8. COUNTDOWN
+    9. SHARE IMAGE (1080×1920)
+    10. ÉVSZAKOS DÍSZEK A MEGOSZTÁSI KÉPHEZ
+    11. A MEGOSZTÁSI KÉP ÖSSZERAKÁSA
+    12. THE JAR (IMAGE GALLERY)
+    13. DRAGGABLE SPLIT HALVES + FUSING
+    14. WIRING
+    15. FEJLESZTŐI PANEL (belépés és gombok)
+    16. APP IKON ÉS MANIFEST
+    17. INDÍTÁS
+    18. RITKA ÉVSZAKOS MEGLEPETÉSEK
+    19. SZILVESZTER ÉJFÉL
+*/
+// MONDATOK //
+"use strict";
+const FORTUNES=[
+  "Merj álmodni.",
+  "Légy önmagad.",
+  "Ma megtalálod a zoknid párját.",
+  "Egy galamb tud rólad valamit. Nem fogja elmondani.",
+  "Egy nagy nap áll előtted.",
+  "Ma korán fekszel le. Ez nem jóslat, hanem kérés.",
+  "Ahol árnyék van, van fény is.",
+  "A kulcsod ott van, ahol már kétszer megnézted.",
+  "Nagy döntés előtt állsz.",
+  "Egy régi dal a lehető legrosszabb pillanatban talál meg.",
+  "Nem kell ma válaszolnod. Holnapig semmi sem ég le.",
+  "Jobban csinálod, mint ahogy hajnali háromkor hiszed.",
+  "Egy kutya ma nagyon komolyan vesz téged. Viszonozd.",
+  "A mai „csak öt perc” negyvenhét percig tart.",
+  "Valahol egy pék már dolgozik a holnapi jókedveden.",
+  "Hiányzol valakinek.",
+  "Pénzt találsz egy zsebben. A tiéd volt, de azért örülj.",
+  "Ez a süti hallotta, mit mondtál a másik sütiről.",
+  "Amit hetek óta halogatsz, tizenegy perc alatt megvan.",
+  "A Hold ma este semmit sem vár tőled. Tanulj tőle.",
+  "Valaki észrevette, hogy megpróbáltad. Ez számított.",
+  "Óvakodj a magabiztos embertől, aki fordítva tartja a térképet.",
+  "A feltétel nélküli szeretet gyönyörű.",
+  "Szeretlek!",
+  "Amit megtehetsz ma...",
+  "Ma is jól nézel ki. :p",
+  "A kedvesség ingyenes.",
+  "A sírás nem gyengeség.",
+  "Az élet értelme",
+  "Róma sem egy nap alatt épült.",
+  "Mindegy milyen lassan mész, amíg haladsz.",
+  "Vajon mit hoz a holnap?",
+  "Nincsen rózsa tövis nélkül.",
+  "Nem kell másnak magyarázkodj.",
+  "Majd kiderül.",
+  "Fát ültetni húsz éve volt a legjobb. A második legjobb idő most van.",
+  "Ízirájder öcsém.",
+  "Előre nézz, ne hátra!",
+  "Carpe diem.",
+  "Te írod a jövődet.",
+  "A mosolyod minden pénzt megér.",
+  "Ha a padlón vagy, szedjél föl onnan valamit!",
+  "Apró csoda közeleg: a töltő elsőre jó irányban megy be.",
+  "Fontosabb vagy, mint kalóznak a kincsesláda.",
+  "Semmi sem biztos, pont ezért szép.",
+  "Valakinek már az is szebbé teszi a napját, hogy létezel.",
+  "Szerettél-e már egy virágot annyira, hogy otthagytad?",
+  "Imádlak!",
+  "Kire gondolsz ebben a pillanatban?",
+  "Ennyire hiányoztam?",
+  "¡Eres muy bonita!",
+  "A Nap és a Hold csak miattad kel fel.",
+  "Ha minden egyes rólad szóló gondolatom egy csillag lenne, Isten is féltékeny lenne az univerzumomra.",
+  "A sütinek is vannak érzései. :(",
+  "Mondd el neki.",
+  "Tényleg egy sütire hallgatsz?",
+  "...És a föld forog tovább.",
+  "Aki tud az tud.",
+  "Ez a cetli utál. >:[",
+  "Ha megdobnak kővel, dobd vissza téglával.",
+  "Senki nem tudja igazán, hogy pontosan mit csinál. Nem vagy egyedül.",
+  "Ahogyan a vasat emészti a rozsda, úgy emészti az irigyeket az irigység.",
+  "Az irigységünk mindig tovább tart, mint azok boldogsága, akiket irigylünk.",
+  "Gyakrabban szenvedünk a képzeletünkben, mint a valóságban.",
+  "Akinek van miért élnie, bármilyen „hogyan”-t elvisel.",
+  "Az ember az egyetlen teremtmény, aki nem hajlandó az lenni, ami.",
+  "A világ számára lehet, hogy csak egy vagy; de egyvalaki számára te lehetsz a világ.",
+  "És ha túl sokáig nézel a sötétbe, a sötét is visszanéz rád.",
+  "Minél magasabbra szállsz, annál kisebbnek tűnsz azok szemében, akik nem tudnak repülni.",
+  "Akkor élsz, ha szenvedsz.",
+  "Az élet gyorsan elszáll. Ha nem állsz meg néha körülnézni, lemaradsz róla.",
+  "Nem az számít, hogy meddig élsz, hanem az, hogyan.",
+  "Azért esünk el, hogy megtanuljunk felállni.",
+  "Miért akarsz annyira beilleszkedni, mikor különlegesnek születtél?",
+  "Rajtad kívül más nem döntheti el, hogy felállsz-e.",
+  "Nem az számít, hogy mekkorát ütsz, hanem hogy mennyi ütést állsz ki, amikor talpon kell maradni.",
+  "Senki sem tökéletes.",
+  "Csak azt látják, hogy hol vagy. Azt nem, hogy honnan jöttél.",
+  "Büszke vagyok rád.",
+  "Engedd meg magadnak, hogy mosolyoghass.",
+  "Ne próbálj másoknak megfelelni.",
+  "Becsüld meg azt, aki van, mert egyszer nem lesznek.",
+  
+];
+
+/* ========== STORAGE (FALLS BACK TO MEMORY) ========== */
+const KEY = "szerencsesuti.v1";
+const state = { history: [], deck: [], muted: false, colors: [], hourRun: null };
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (!saved || typeof saved !== "object") return;
+    state.muted = Boolean(saved.muted);
+    if (saved.hourRun && typeof saved.hourRun === "object") state.hourRun = saved.hourRun;
+    if (Array.isArray(saved.colors)) state.colors = saved.colors.filter(c => typeof c === "string");
+    if (Array.isArray(saved.history)) {
+      state.history = saved.history
+        .filter(e => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && (e.bonus || e.prank || (Number.isInteger(e.i) && FORTUNES[e.i])))
+        .map(({ d, i, f, bonus, prank }) => bonus ? ({ d, i: -1, f: Boolean(f), bonus: true }) : prank ? ({ d, i: -1, f: Boolean(f), prank: true }) : ({ d, i, f: Boolean(f) }));
+    }
+    if (Array.isArray(saved.deck)) {
+      state.deck = saved.deck.filter(i => Number.isInteger(i) && i >= 0 && i < FORTUNES.length);
+    }
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ========== BEÁLLÍTÁSOK (tárolás) ========== */
+const PREFS_KEY="szerencsesuti.prefs.v1";
+const prefs={fx:true,vib:true,seasons:true,color:"red"};
+try{
+  const p=JSON.parse(localStorage.getItem(PREFS_KEY))||{};
+  for(const k of ["fx","vib","seasons"])if(typeof p[k]==="boolean")prefs[k]=p[k];
+  if(typeof p.color==="string")prefs.color=p.color;
+}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}catch(e){}};
+const buzz=pattern=>{try{if(prefs.vib&&navigator.vibrate)navigator.vibrate(pattern)}catch(e){}};
+
+/* ========== DATES AND BAG-SHUFFLED RANDOM PICK ========== */
+const pad = n => String(n).padStart(2, "0");
+const dateKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+
+function randInt(max) {
+  if (max <= 1) return 0;
+  if (window.crypto && crypto.getRandomValues) {
+    const buf = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+function buildDeck(excludeIndex = -1) {
+  const deck = [];
+  for (let i = 0; i < FORTUNES.length; i++) {
+    if (i !== excludeIndex) deck.push(i);
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function ensureDeck() {
+  if (!Array.isArray(state.deck)) state.deck = [];
+  state.deck = state.deck.filter(i => Number.isInteger(i) && i >= 0 && i < FORTUNES.length);
+  if (state.deck.length === 0 && FORTUNES.length > 0) {
+    const last = latest();
+    const lastIndex = last ? last.i : -1;
+    state.deck = buildDeck(FORTUNES.length > 1 ? lastIndex : -1);
+  }
+}
+
+function fortuneFor(k) {
+  const existing = state.history.find(e => e.d === k && !e.bonus && !e.prank);
+  if (existing) return existing;
+  if (!FORTUNES.length) return { d: k, i: 0, f: false };
+  ensureDeck();
+  const nextIndex = state.deck.pop();
+  return { d: k, i: nextIndex, f: false };
+}
+
+const latest = () => state.history.filter(e => !e.bonus && !e.prank).reduce((a, e) => !a || e.d > a.d ? e : a, null);
+function lockedEntry() { const e = latest(); return e && e.d >= dateKey() ? e : null; }
+
+function streak() {
+  const days = new Set(state.history.map(e => dayNum(e.d))), last = latest();
+  if (!last) return 0;
+  let n = dayNum(last.d);
+  if (dayNum(dateKey()) - n > 1) return 0;
+  let c = 0; while (days.has(n - c)) c++;
+  return c;
+}
+
+/* ========== FORMATTING HELPER ========== */
+function formatFortune(raw) {
+  const str = String(raw || "");
+  const idx = str.indexOf("|");
+  if (idx === -1) return { text: str, cite: "" };
+  return {
+    text: str.slice(0, idx).trim(),
+    cite: str.slice(idx + 1).trim().toLowerCase()
+  };
+}
+function isMeaningOfLife(raw){
+  const norm=String(raw||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+  return norm.startsWith("az elet ertelme");
+}
+
+/* ========== SEASONAL THEMES & FORTUNES ========== */
+const SEASON_KEY = "szerencsesuti.seasonOverride.v1";
+const SEASON_META = {
+  none:      { label: "",           palette: ["#f6d68c","#e3ab55","#c6843a","#fff0c4"], frame: "#a5322c", bg: "#1d1314", glow: "150,48,40", gold: "#e7bd70", paper: "#f6ecd4", ink: "#3a2520" },
+  christmas: { label: "Karácsony",  palette: ["#ffffff","#e8f5ee","#e8c468","#d94e45"], frame: "#b8322c", bg: "#12221b", glow: "46,125,84", gold: "#e8c468", paper: "#f7f1e3", ink: "#233329", cream: "#f5efe2", muted: "#9cb5a7", line: "rgba(245,239,226,.16)", red: "#b8322c", alpha: .36, shade: .6 },
+  newyear:   { label: "Újév",       palette: ["#f0cb69","#fff3c4","#8ab4ff","#e36b7c"], frame: "#c99b32", bg: "#141624", glow: "92,114,204", gold: "#f0cb69", paper: "#f8f1df", ink: "#22263b", cream: "#f7f0dc", muted: "#a4adc9", line: "rgba(247,240,220,.16)", red: "#b63b3b", alpha: .34, shade: .62 },
+  easter:    { label: "Húsvét",     palette: ["#f7c6d9","#cfe8d5","#e9d8f7","#fff1b8"], frame: "#b96a88", bg: "#1c1724", glow: "154,116,184", gold: "#e8b9d0", paper: "#fbf3e6", ink: "#342636", cream: "#fbf2e4", muted: "#c3b4cc", line: "rgba(251,242,228,.16)", red: "#c46a7d", alpha: .30, shade: .52 },
+  stpatrick: { label: "Szent Patrik napja", palette: ["#4caf50","#8bd16a","#efc94c","#2f8f3e"], frame: "#2f7d3a", bg: "#0c210f", glow: "70,160,55", gold: "#efc94c", paper: "#f5f1da", ink: "#1f3320", cream: "#f3f2dc", muted: "#9fc29a", line: "rgba(243,242,220,.16)", red: "#2f7d3a", alpha: .36, shade: .6 },
+  forradalom:{ label: "1956. október 23.",       palette: ["#cd2a3e","#ffffff","#436f4d","#d9c7a0"], frame: "#b3202c", bg: "#17141a", glow: "150,40,45", gold: "#d9c7a0", paper: "#f5f0e3", ink: "#2a2226", cream: "#f4efe4", muted: "#aca3a6", line: "rgba(244,239,228,.16)", red: "#b3202c", alpha: .28, shade: .6 },
+  aprilfools: { label: "Bolondok napja", palette: ["#ffd23f","#ff5d73","#4fd1c5","#a66bff"], frame: "#8a3fbf", bg: "#1e1030", glow: "150,60,190", gold: "#ffd23f", paper: "#fbf2df", ink: "#321a45", cream: "#fbf1dc", muted: "#c0a8d4", line: "rgba(244,240,230,.16)", red: "#8a3fbf", alpha: .34, shade: .6 },
+  earthday: { label: "Föld világnapja", palette: ["#7cc65a","#4f9d4a","#b7d96b","#3f8fd6"], frame: "#2e7d5b", bg: "#0a1f26", glow: "40,130,140", gold: "#9fd66b", paper: "#f1f3e4", ink: "#17343a", cream: "#eef4e6", muted: "#93b8b4", line: "rgba(244,240,230,.16)", red: "#2e7d5b", alpha: .34, shade: .6 },
+  womensday: { label: "Nemzetközi Nőnap", palette: ["#f4a9c4","#e8648f","#fbd0dd","#c99be8"], frame: "#c4527c", bg: "#2a121f", glow: "200,70,130", gold: "#f4a9c4", paper: "#fdf0f1", ink: "#47202f", cream: "#fdeef2", muted: "#cfa5b8", line: "rgba(244,240,230,.16)", red: "#c4527c", alpha: .34, shade: .6 },
+  valentine: { label: "Valentin-nap", palette: ["#ff5d7a","#ff8fa3","#d12f4a","#ffd0d8"], frame: "#d12f4a", bg: "#2b0b12", glow: "215,40,75", gold: "#ff8fa3", paper: "#fff2ee", ink: "#4a1620", cream: "#fff0ee", muted: "#d6a1a8", line: "rgba(255,240,238,.16)", red: "#d12f4a", alpha: .38, shade: .6 },
+  summer: { label: "Vakáció!", palette: ["#ffc93c","#ff7a59","#4fd1c5","#fff1a8"], frame: "#e8663c", bg: "#0b2b40", glow: "240,150,40", gold: "#ffc93c", paper: "#fff6df", ink: "#24394d", cream: "#fff6df", muted: "#9fc3d4", line: "rgba(255,246,223,.16)", red: "#e8663c", alpha: .36, shade: .55 },
+  mothersday: { label: "Anyák napja", palette: ["#ffb7a0","#f48fb1","#d9687f","#ffe0d6"], frame: "#d9687f", bg: "#241a2e", glow: "230,120,140", gold: "#ffb7a0", paper: "#fff1ea", ink: "#3d2638", cream: "#fff1ea", muted: "#c9adc0", line: "rgba(255,241,234,.16)", red: "#d9687f", alpha: .34, shade: .58 },
+  fathersday: { label: "Apák napja", palette: ["#4fb3a5","#e0b266","#cfe8e2","#7fa8d9"], frame: "#2f7a72", bg: "#14211f", glow: "40,120,110", gold: "#e0b266", paper: "#f3eedd", ink: "#22332f", cream: "#f3eedd", muted: "#9db8b2", line: "rgba(243,238,221,.16)", red: "#2f7a72", alpha: .36, shade: .6 },
+  singlesday: { label: "Szinglik napja", palette: ["#ff9f5a","#5fe0c0","#c9a2ff","#ffe27a"], frame: "#6a4bc4", bg: "#1b1440", glow: "110,80,200", gold: "#5fe0c0", paper: "#f7f1e8", ink: "#2a2150", cream: "#f4efff", muted: "#ada3d0", line: "rgba(244,239,255,.16)", red: "#6a4bc4", alpha: .34, shade: .6 },
+  mensday: { label: "Nemzetközi Férfinap", palette: ["#5d8fd6","#d9b46a","#c8d3e0","#8c5a3c"], frame: "#2f5688", bg: "#0e1a2b", glow: "50,100,170", gold: "#d9b46a", paper: "#f1ecde", ink: "#1c2a40", cream: "#eee9dc", muted: "#93a6bf", line: "rgba(244,240,230,.16)", red: "#2f5688", alpha: .34, shade: .6 },
+  piday: { label: "Pí napja", palette: ["#6fe0c8","#f0cb69","#e9f4ef","#8ab4ff"], frame: "#1f8574", bg: "#101a1c", glow: "30,140,130", gold: "#6fe0c8", paper: "#eef4ec", ink: "#163033", cream: "#e9f4ef", muted: "#8fb3ac", line: "rgba(244,240,230,.16)", red: "#1f8574", alpha: .34, shade: .6 },
+  halloween: { label: "Halloween",  palette: ["#f28c28","#9b2c5c","#c96b2c","#ffd08a"], frame: "#c96b2c", bg: "#18111c", glow: "196,92,26", gold: "#f28c28", paper: "#f5e7d2", ink: "#2d1924", cream: "#f5e6d3", muted: "#b99fb0", line: "rgba(245,230,211,.15)", red: "#9b2c5c", alpha: .32, shade: .66 }
+};
+// az alap téma választható színei (a piros az eredeti)
+const BASE_NONE={...SEASON_META.none,cream:"#f4e8cc",red:"#a5322c",muted:"#b59f8d",line:"rgba(244,232,204,.14)",alpha:.34,shade:.55};
+const BASE_COLORS={
+  red:   {name:"Piros"},
+  green: {panel:"#18301f",name:"Zöld",bg:"#0f2019",paper:"#f4eed6",gold:"#d9c66e",ink:"#24321f",red:"#3f7d4a",frame:"#3f7d4a",muted:"#9db3a0",glow:"46,120,70"},
+  blue:  {panel:"#1a2640",name:"Kék",bg:"#101a2b",paper:"#f3edda",gold:"#e3c27a",ink:"#22304a",red:"#34649c",frame:"#34649c",muted:"#9fadc4",glow:"50,90,170"},
+  purple:{panel:"#2a1e3c",name:"Lila",bg:"#1c1329",paper:"#f6ecd9",gold:"#e5c07a",ink:"#33224a",red:"#7a4a9e",frame:"#7a4a9e",muted:"#b3a3c4",glow:"110,60,150"}
+};
+function applyBase(){
+  if(!BASE_COLORS[prefs.color])prefs.color="red";
+  SEASON_META.none={...BASE_NONE,...BASE_COLORS[prefs.color]};
+}
+function easterDate(year){
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  return {month,day};
+}
+function detectSeason(d=new Date()){
+  const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  if((m===12&&day===31)||(m===1&&day===1))return "newyear";
+  if(m===12&&day>=18)return "christmas";
+  if(m===10&&day>=24)return "halloween";
+  if(m===3&&day===17)return "stpatrick";
+  if(m===10&&day===23)return "forradalom";
+  if(m===4&&day===1)return "aprilfools";
+  if(m===4&&day===22)return "earthday";
+  if(m===2&&day===14)return "valentine";
+  if(m===5&&day<=7&&d.getDay()===0)return "mothersday";   // május első vasárnapja
+  if(m===6&&day>=15&&day<=21&&d.getDay()===0)return "fathersday"; // június harmadik vasárnapja
+  if((m===6&&day>=15)||m===7||m===8)return "summer";
+  if(m===3&&day===8)return "womensday";
+  if(m===11&&day===11)return "singlesday";
+  if(m===11&&day===19)return "mensday";
+  if(m===3&&day===14)return "piday";
+  const e=easterDate(y);
+  const nowUtc=Date.UTC(y,m-1,day),eastUtc=Date.UTC(y,e.month-1,e.day);
+  const diffDays=(eastUtc-nowUtc)/864e5;
+  if(diffDays>=-2&&diffDays<=7)return "easter";
+  return "none";
+}
+function getSeasonOverride(){
+  try{return localStorage.getItem(SEASON_KEY)||"auto";}catch(e){return "auto";}
+}
+function setSeasonOverride(val){
+  try{localStorage.setItem(SEASON_KEY,val);}catch(e){}
+}
+let activeSeason="none";
+/* bolondok napja: az első süti aznap tréfa, ez mentődik az üvegbe */
+const PRANK_TEXT="😹😹🫵";
+let prankTest=null; // csak a teszt panelhez: null | "pending" | "done"
+const prankDue=()=>{const t=dateKey();return t.endsWith("-04-01")&&!state.history.some(e=>e.d===t&&!e.bonus)};
+function syncPrankTheme(){
+  const want=nextSeason();
+  if(want!==activeSeason&&(want==="aprilfools"||activeSeason==="aprilfools"))applySeasonTheme();
+}
+const SEASON_ICON={
+  aprilfools:'<path d="M3 17C2 9 6 6 10 11c0-7 4-9 6-4 2-2 6 0 5 5-2-3-4-2-4 1l1 4z" fill="#a66bff"/><rect x="3" y="17" width="15" height="4" rx="2" fill="#ffd23f"/><g fill="#ffd23f"><circle cx="3" cy="16" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="21" cy="13" r="2"/></g>',
+  earthday:'<circle cx="12" cy="12" r="10" fill="#3f8fd6"/><path d="M6 5q5-2 7 1t-2 4-1 5-4-2-3-4zM15 12q4-2 6 1-1 6-5 7-2-2-1-4z" fill="#7cc65a"/>',
+  womensday:'<path d="M12 12v10M12 19q-5 0-6-5 5 0 6 5" fill="#4f9d4a" stroke="#4f9d4a" stroke-width="1.8"/><path d="M6 4l3 3 3-5 3 5 3-3c1 7-2 10-6 10S5 11 6 4z" fill="#e8648f"/>',
+  valentine:'<path d="M12 20S3 14.500 3 8.500A4.700 4.700 0 0112 6.500a4.700 4.700 0 019 2C21 14.500 12 20 12 20z" fill="#ff5d7a"/><path d="M2 20L22 4M22 4h-5M22 4v5" fill="none" stroke="#ffd0d8" stroke-width="1.6" stroke-linecap="round"/>',
+  summer:'<circle cx="12" cy="12" r="5.500" fill="#ffc93c"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2.200 2.200M17.800 17.800L20 20M20 4l-2.200 2.200M6.200 17.800L4 20" stroke="#ffc93c" stroke-width="2.200" stroke-linecap="round"/>',
+  mothersday:'<g fill="#f48fb1"><circle cx="12" cy="5" r="4.200"/><circle cx="18.500" cy="10" r="4.200"/><circle cx="16" cy="17.500" r="4.200"/><circle cx="8" cy="17.500" r="4.200"/><circle cx="5.500" cy="10" r="4.200"/></g><path d="M12 16s-5-3-5-6a2.500 2.500 0 015-1 2.500 2.500 0 015 1c0 3-5 6-5 6z" fill="#d9687f"/>',
+  fathersday:'<path d="M2 11L22 3l-6 18-5-6z" fill="#cfe8e2"/><path d="M11 15L22 3 8 12.500l1 7z" fill="#4fb3a5"/>',
+  singlesday:'<path d="M4 7v11M9.300 7v11M14.700 7v11M20 7v11" stroke="#5fe0c0" stroke-width="2.600" stroke-linecap="round"/>',
+  mensday:'<path d="M2 6l9 4h2l9-4v12l-9-4h-2l-9 4z" fill="#5d8fd6"/><rect x="9.500" y="9" width="5" height="6" rx="1.500" fill="#d9b46a"/>',
+  piday:'<path d="M3 8q2-3 5-3h13M9 5q0 10-4 15M16 5q-2 12 1 14t4-2" fill="none" stroke="#6fe0c8" stroke-width="2.6" stroke-linecap="round"/>',
+  forradalom:'<path d="M2 4h20v5H2z" fill="#cd2a3e"/><path d="M2 9h20v5H2z" fill="#fff"/><path d="M2 14h20v5H2z" fill="#436f4d"/><circle cx="12" cy="11.500" r="4.500" fill="var(--bg)"/>',
+  stpatrick:'<path d="M12 13q1 6 5 9" fill="none" stroke="#3f8f3a" stroke-width="2" stroke-linecap="round"/><g fill="#5cbf4a"><path id="lf" d="M12 12C6 10 5 6 7 4s5-1 5 2c0-3 3-4 5-2s1 6-5 8z"/><use href="#lf" transform="rotate(90 12 12)"/><use href="#lf" transform="rotate(180 12 12)"/><use href="#lf" transform="rotate(270 12 12)"/></g>',
+  christmas:'<path d="M4 18C5 9 10 3 16 5c3 1 4 4 4 8l-3-3c0 3 1 6 1 8z" fill="#d63b35"/><rect x="2.5" y="17" width="17" height="4.5" rx="2.2" fill="#fff"/><circle cx="20" cy="14" r="2.6" fill="#fff"/>',
+  halloween:'<path d="M12 7c0-3 1-4 3-5" fill="none" stroke="#6f9a3c" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="12" cy="14" rx="10" ry="8" fill="#f28c28"/><path d="M12 6c-5 3-5 13 0 16M12 6c5 3 5 13 0 16" fill="none" stroke="#b85c12" stroke-width="1"/><path d="M6.500 12.500l2-2.500 1.500 3zM17.500 12.500l-2-2.500-1.500 3zM7 16l3 1 2-1 2 1 3-1c-2 5-8 5-10 0z" fill="#2d1924"/>',
+  easter:'<path d="M12 2C7 2 4 10 4 14.500a8 7.500 0 0016 0C20 10 17 2 12 2z" fill="#f7c6d9"/><path d="M4.500 12l3-2 3 2 3-2 3 2 3-2" fill="none" stroke="#8d6bb0" stroke-width="1.6"/><path d="M5 17c4 2 10 2 14 0" fill="none" stroke="#5f9e78" stroke-width="1.8"/>',
+  newyear:'<path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="#f0cb69" stroke-width="2" stroke-linecap="round"/>'
+};
+function seasonLabel(meta){
+  if(activeSeason==="newyear"){
+    const d=new Date();
+    if(d.getMonth()===11&&d.getDate()===31)return "Szilveszter";
+    if(d.getMonth()===0&&d.getDate()===1)return "Újév napja";
+  }
+  return meta.label;
+}
+/* a nyár előtti napokban a cím alatt visszafelé betűződik ki a vakáció (jún. 9–14.) */
+const VAC_WORDS=["Ó","IÓ","CIÓ","ÁCIÓ","KÁCIÓ","AKÁCIÓ","VAKÁCIÓ!"];
+let vacTest=null; // teszt panel
+function vacWord(){
+  if(vacTest!==null)return VAC_WORDS[vacTest];
+  const d=new Date();
+  return prefs.seasons&&getSeasonOverride()==="auto"&&d.getMonth()===5&&d.getDate()>=9&&d.getDate()<=14?VAC_WORDS[d.getDate()-9]:"";
+}
+// a téma CSS-változói a SEASON_META-ból; alap témánál a :root értékei maradnak
+function paintTheme(t){
+  const on=activeSeason!=="none"||prefs.color!=="red",st=document.documentElement.style;
+  const set=(name,val)=>on&&val!==undefined?st.setProperty(name,val):st.removeProperty(name);
+  for(const k of ["bg","cream","paper","gold","ink","red","muted","line","glow","shade","panel"])set("--"+k,t[k]);
+  set("--glow-a",t.alpha);
+}
+function applySeasonTheme(){
+  const ov=getSeasonOverride();
+  const prevSeason=activeSeason;
+  activeSeason=nextSeason();
+  // kikapcsolt témáknál is jár az ünnepi mérföldkő
+  unlockMilestone(!prefs.seasons&&ov==="auto"?detectSeason():activeSeason);
+  if(activeSeason!==prevSeason)document.dispatchEvent(new Event("seasonchange"));
+  if(activeSeason==="none")document.body.removeAttribute("data-season");
+  else document.body.setAttribute("data-season",activeSeason);
+  paintTheme(SEASON_META[activeSeason]);
+  const sel=$("devSeason");
+  if(sel&&sel.value!==ov)sel.value=ov;
+  const meta=SEASON_META[activeSeason]||SEASON_META.none;
+  let badge=$("seasonBadge");
+  const h1=document.querySelector(".brand h1");
+  if(h1){
+    const vac=vacWord();
+    if(meta.label||vac){
+      if(!badge){badge=document.createElement("span");badge.id="seasonBadge";badge.className="season-badge";h1.append(badge);}
+      badge.innerHTML=vac||`<svg viewBox="0 0 24 24" aria-hidden="true">${SEASON_ICON[activeSeason]}</svg>${seasonLabel(meta)}`;
+    }else if(badge){badge.remove();}
+  }
+}
+/* TÉMAVÁLTÓ ÁTMENET */
+const SEEN_SEASON_KEY="szerencsesuti.seenSeason.v1";
+function nextSeason(){
+  if(prankTest)return prankTest==="done"?"aprilfools":"none"; // teszt panel
+  const ov=getSeasonOverride();
+  if(ov!=="auto"&&SEASON_META[ov])return ov;
+  if(!prefs.seasons)return "none";
+  const season=detectSeason();
+  return season==="aprilfools"&&prankDue()?"none":season; // a tréfa előtt még alap
+}
+const INTROS=["christmas","halloween","newyear","stpatrick","forradalom","earthday","womensday","mensday","singlesday","piday","valentine","summer","mothersday","fathersday"];
+// amíg nincs becenév (üdvözlő képernyő), a téma és az intró vár
+function needsName(){
+  try{return !localStorage.getItem("suti-welcomed")&&!localStorage.getItem("suti-nick")}catch(e){return false}
+}
+function changeSeason(done){
+  if(needsName()){if(done)done();return}
+  const next=nextSeason();
+  let seen=null;
+  try{seen=localStorage.getItem(SEEN_SEASON_KEY);localStorage.setItem(SEEN_SEASON_KEY,next);}catch(e){}
+  const apply=()=>{applySeasonTheme();if(done)done()};
+  // apák napja a nyár közepére esik: utána ne játssza le újra a nyári hullámot
+  const resume=next==="summer"&&seen==="fathersday"&&new Date().getDate()>16;
+  const enter=next!==activeSeason&&next!==seen&&!resume&&INTROS.includes(next);
+  if(enter&&prefs.fx&&!document.querySelector(".transition")&&!matchMedia("(prefers-reduced-motion:reduce)").matches)transition(next,apply);
+  else apply();
+}
+function sprite(size,draw){
+  const c=document.createElement("canvas");c.width=c.height=size;
+  const x=c.getContext("2d");x.translate(size/2,size/2);x.scale(size/100,size/100);draw(x);return c;
+}
+function cloverSprite(col){
+  return sprite(128,x=>{
+    x.strokeStyle="#1f5a24";x.lineWidth=5;x.lineCap="round";
+    x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(5,30,22,46);x.stroke();
+    x.fillStyle=col;x.strokeStyle="#1f5a24";x.lineWidth=2;
+    for(let k=0;k<4;k++){
+      x.beginPath();x.moveTo(0,0);
+      x.bezierCurveTo(-35,-12,-24,-50,0,-34);x.bezierCurveTo(24,-50,35,-12,0,0);
+      x.fill();x.stroke();x.rotate(Math.PI/2);
+    }
+  });
+}
+const flakeSprite=()=>sprite(128,x=>{
+  const g=x.createRadialGradient(0,0,0,0,0,50);
+  g.addColorStop(0,"#fff");g.addColorStop(.55,"rgba(255,255,255,.85)");g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g;x.beginPath();x.arc(0,0,50,0,Math.PI*2);x.fill();
+});
+const batSprite=()=>sprite(128,x=>{
+  x.fillStyle="#08030c";
+  x.fill(new Path2D("M0-8L5-18 8-7C18-22 34-26 50-18Q42-10 44 4Q34-4 28 8Q20 0 14 12Q8 8 0 18Q-8 8-14 12Q-20 0-28 8Q-34-4-44 4Q-42-10-50-18C-34-26-18-22-8-7L-5-18Z"));
+  x.fillStyle="#ff9a2e";x.fillRect(-5,-7,3,3);x.fillRect(2,-7,3,3);
+});
+const dustSprite=()=>sprite(256,x=>{
+  for(const [cx,cy,r,col] of [[0,0,44,"122,168,62"],[-20,8,30,"88,132,44"],[18,-12,30,"166,204,96"],[16,18,28,"104,150,54"],[-14,-20,26,"146,190,78"]]){
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.6,`rgba(${col},.85)`);g.addColorStop(1,`rgba(${col},0)`);
+    x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+  }
+});
+/* forgó Föld: lapos térképet teker függőleges csíkokban egy gömbre */
+function globePainter(){
+  const TW=1024,TH=512,SIZE=420,R=SIZE/2,rnd=grainRng(22);
+  const map=document.createElement("canvas");map.width=TW+16;map.height=TH;
+  const m=map.getContext("2d");
+  m.fillStyle="#2b78bd";m.fillRect(0,0,map.width,TH);
+  const blob=(cx,cy,r,col)=>{
+    const pts=Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2,k=r*(.55+rnd()*.75);return [Math.cos(a)*k*1.2,Math.sin(a)*k]});
+    for(const off of [-TW,0,TW]){
+      m.fillStyle=col;m.beginPath();
+      pts.forEach((p,i)=>{ // lekerekített partvonal
+        const q=pts[(i+1)%pts.length],mx=cx+off+(p[0]+q[0])/2,my=cy+(p[1]+q[1])/2;
+        i?m.quadraticCurveTo(cx+off+p[0],cy+p[1],mx,my):m.moveTo(mx,my);
+      });
+      const p0=pts[0],p1=pts[1];
+      m.quadraticCurveTo(cx+off+p0[0],cy+p0[1],cx+off+(p0[0]+p1[0])/2,cy+(p0[1]+p1[1])/2);m.fill();
+    }
+  };
+  for(const [cx,cy,r] of [[130,150,85],[215,330,68],[175,250,28],[500,140,70],[545,275,90],[700,130,115],[800,210,60],[890,370,55],[385,95,30]]){
+    blob(cx,cy,r,"#4f9d4a");blob(cx+r*.2,cy-r*.1,r*.5,"#7cc65a");blob(cx-r*.25,cy+r*.2,r*.25,"#c9b56a");
+  }
+  for(let i=0;i<22;i++){m.globalAlpha=.35;blob(rnd()*TW,60+rnd()*390,10+rnd()*22,"#fff");m.globalAlpha=1}
+  const cv=document.createElement("canvas");cv.width=cv.height=SIZE;
+  const x=cv.getContext("2d");
+  return rot=>{
+    x.clearRect(0,0,SIZE,SIZE);x.save();x.beginPath();x.arc(R,R,R,0,Math.PI*2);x.clip();
+    for(let px=-R;px<R;px+=2){
+      const mid=Math.max(-1,Math.min(1,(px+1)/R)),hh=Math.sqrt(Math.max(0,1-mid*mid))*R+1;
+      const u=(((Math.asin(mid)/(Math.PI*2))*TW-rot)%TW+TW)%TW;
+      x.drawImage(map,u,0,6,TH,R+px,R-hh,2.6,hh*2);
+    }
+    const sh=x.createRadialGradient(R*.65,R*.6,R*.1,R,R,R);
+    sh.addColorStop(0,"rgba(255,255,255,.22)");sh.addColorStop(.55,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,10,35,.65)");
+    x.fillStyle=sh;x.fillRect(0,0,SIZE,SIZE);x.restore();
+    return cv;
+  };
+}
+function transition(season,swap){
+  const DUR={christmas:3400,halloween:3000,newyear:3400,stpatrick:3200,forradalom:4800,earthday:3400,aprilfools:3200,womensday:3800,mensday:3800,singlesday:3600,piday:4000,valentine:3600,summer:4000,mothersday:3800,fathersday:3600}[season];
+  const bg={christmas:"#dfecf1",halloween:"#24102f",newyear:"#141624",stpatrick:"#0f3a17",aprilfools:"#628c32",womensday:"#4a1830",mothersday:"#4a2340",singlesday:"#1b1440"}[season];
+  const cv=document.createElement("canvas");cv.className="transition";cv.setAttribute("aria-hidden","true");
+  cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:70";
+  document.body.appendChild(cv);
+  const w=cv.width=innerWidth,h=cv.height=innerHeight,c=cv.getContext("2d");
+  const R=Math.random,clamp=v=>Math.max(0,Math.min(1,v));
+  const make=(n,f)=>Array.from({length:n},f);
+  let draw;
+  if(season==="christmas"){
+    const img=flakeSprite();
+    const parts=make(750,()=>({x:R()*w,y:R()*h,s:4+Math.pow(R(),3)*44,vx:-(0.6+R()),vy:.15+R()*.45,p:R()*6}));
+    draw=(t,a)=>{
+      c.globalAlpha=Math.min(1,a*1.6);
+      for(const p of parts){
+        const px=((p.x+p.vx*t*w*2.2+Math.sin(t*9+p.p)*18)%(w+60)+w+60)%(w+60)-30;
+        const py=((p.y+p.vy*t*h*1.8)%(h+60))-30;
+        c.drawImage(img,px-p.s/2,py-p.s/2,p.s,p.s);
+      }
+    };
+  }else if(season==="halloween"){
+    const img=batSprite();
+    const parts=make(260,()=>({x:R()*w,y:R()*h,s:50+R()*110,vx:(R()-.5)*.5,vy:1.6+R()*1.2,p:R()*6}));
+    draw=(t,a)=>{ // alulról felfelé rajzanak, csapkodó szárnnyal
+      c.globalAlpha=Math.min(1,a*1.6);
+      for(const p of parts){
+        const px=p.x+p.vx*(t-.5)*w+Math.sin(t*12+p.p)*14,py=p.y+(.5-t)*h*p.vy*1.6;
+        const sh=p.s*(.55+.45*Math.abs(Math.sin(t*38+p.p)));
+        c.drawImage(img,px-p.s/2,py-sh/2,p.s,sh);
+      }
+    };
+  }else if(season==="stpatrick"){
+    const imgs=["#5cbf4a","#3f9e3c","#86d466","#2f8a38"].map(cloverSprite);
+    // sorban kipattannak, majd lehullanak
+    const parts=make(320,(_,i)=>({x:R()*w,y:R()*h,s:40+R()*100,d:R()*.28,r:R()*6,spin:(R()-.5)*3,img:imgs[i%4],fall:.6+R()}));
+    draw=t=>{
+      c.globalAlpha=1;
+      for(const p of parts){
+        const g=clamp((t-p.d)/.16),out=Math.max(0,t-.56)/.44;
+        if(!g)continue;
+        const sz=p.s*(g+Math.sin(g*Math.PI)*.25);
+        c.save();c.translate(p.x,p.y+out*out*(h+200)*(.8+p.fall));c.rotate(p.r+p.spin*t);
+        c.drawImage(p.img,-sz/2,-sz/2,sz,sz);c.restore();
+      }
+    };
+  }else if(season==="forradalom"){ // zászlófüggöny összehúzódik, közepe kiég, majd szétnyílik
+    const flag=document.createElement("canvas");flag.width=w;flag.height=h;
+    const f=flag.getContext("2d");
+    const rough=make(72,()=>.86+R()*.28); // szabálytalan, égett perem
+    const embers=make(70,()=>({a:R()*Math.PI*2,d:.9+R()*.5,v:.3+R(),s:1.5+R()*3}));
+    const hole=rad=>{
+      f.beginPath();
+      rough.forEach((m,i)=>{const an=i/72*Math.PI*2;f.lineTo(w/2+Math.cos(an)*rad*m,h/2+Math.sin(an)*rad*m)});
+      f.closePath();
+    };
+    draw=t=>{
+      f.clearRect(0,0,w,h);f.globalCompositeOperation="source-over";
+      ["#cd2a3e","#f7f4ee","#436f4d"].forEach((col,i)=>{f.fillStyle=col;f.fillRect(0,i*h/3,w,h/3+1)});
+      for(let x=0;x<w;x+=w/10){ // redők
+        const g=f.createLinearGradient(x,0,x+w/10,0);
+        g.addColorStop(0,"rgba(0,0,0,.32)");g.addColorStop(.5,"rgba(255,255,255,.1)");g.addColorStop(1,"rgba(0,0,0,.32)");
+        f.fillStyle=g;f.fillRect(x,0,w/10+1,h);
+      }
+      const burn=ease(clamp((t-.34)/.36)),rad=burn*Math.min(w*.36,h*.155);
+      if(rad>1){
+        f.lineJoin="round";
+        for(const [col,lw] of [["rgba(40,16,8,.75)",34],["#1a0a05",18],["#ff6a00",8],["#ffd23f",3]]){
+          hole(rad);f.strokeStyle=col;f.lineWidth=lw;
+          if(t>.72&&lw<10)continue; // a parázs kihuny
+          f.stroke();
+        }
+        f.globalCompositeOperation="destination-out";hole(rad);f.fill();
+        f.globalCompositeOperation="source-over";
+      }
+      // színházi függöny: fent a karnison indul, az alja késve lebben utána és belendül
+      c.globalAlpha=1;
+      const half=w/2,rows=Math.ceil(h/6);
+      for(let n=0;n<rows;n++){
+        const y=n*6,yn=y/h,sh=Math.min(6,h-y);
+        const inU=clamp((t-.07*yn)/.25),outU=clamp((t-.73-.07*yn)/.2);
+        const swing=Math.sin(inU*Math.PI)*(.05+.13*yn); // lendület: kissé túlfut, majd visszaáll
+        let p=(1-Math.pow(1-inU,2.4))*(1-ease(outU));
+        const moving=Math.max(Math.sin(inU*Math.PI),Math.sin(outU*Math.PI));
+        const ripple=Math.sin(yn*10-t*38)*w*.035*moving;
+        const wl=Math.max(0,half*(p+swing*(1-yn*.3))+ripple);
+        const wr=Math.max(0,half*(p+swing*(1-yn*.3))-ripple*.6);
+        if(wl>1){
+          c.drawImage(flag,0,y,half,sh,0,y,wl,sh);
+          if(moving>.02){c.fillStyle="rgba(0,0,0,.35)";c.fillRect(wl-3,y,6,sh)}
+        }
+        if(wr>1){
+          c.drawImage(flag,half,y,w-half,sh,w-wr,y,wr,sh);
+          if(moving>.02){c.fillStyle="rgba(0,0,0,.35)";c.fillRect(w-wr-3,y,6,sh)}
+        }
+      }
+      if(t>.36&&t<.76){
+        const life=(t-.36)/.4;
+        for(const p of embers){
+          c.globalAlpha=Math.max(0,1-life)*.9;c.fillStyle=p.s>3?"#ff6a00":"#ffd23f";
+          c.fillRect(w/2+Math.cos(p.a)*rad*p.d,h/2+Math.sin(p.a)*rad*p.d-life*90*p.v,p.s,p.s);
+        }
+      }
+    };
+  }else if(season==="earthday"){ // forgó Föld: balról jön és nő, jobbra kimegy és összemegy
+    const globe=globePainter(),diag=Math.hypot(w,h),small=30,big=diag*.65;
+    draw=t=>{
+      const u=t+Math.sin(t*Math.PI*2)*.08; // középen lelassul
+      const rad=small+(big-small)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),2.5);
+      const px=-small+(w+small*2)*u,py=h/2;
+      c.globalAlpha=1;
+      const halo=c.createRadialGradient(px,py,rad*.95,px,py,rad*1.18);
+      halo.addColorStop(0,"rgba(140,210,255,.6)");halo.addColorStop(1,"rgba(140,210,255,0)");
+      c.fillStyle=halo;c.beginPath();c.arc(px,py,rad*1.18,0,Math.PI*2);c.fill();
+      c.drawImage(globe(t*1500),px-rad,py-rad,rad*2,rad*2);
+    };
+  }else if(season==="summer"){ // tengerhullám önti el a képernyőt, majd visszahúzódik
+    const bubbles=make(90,()=>({x:R()*w,y:R(),s:2+R()*7,v:.4+R()}));
+    draw=t=>{
+      const up=ease(clamp(t/.46)),down=ease(clamp((t-.6)/.4));
+      c.globalAlpha=1;
+      [["#8fe3e0",.07],["#2bb3c0",.035],["#11708f",0]].forEach(([col,lead],i)=>{
+        const level=clamp(up*(1+lead*2)+lead*up*(1-up)*4)-down*(1+lead);
+        const y=h+60-(h+130)*level;
+        const edge=x=>y+Math.sin(x/w*Math.PI*(3+i)+t*14+i*2)*22;
+        c.fillStyle=col;c.beginPath();c.moveTo(0,h+80);
+        for(let x=0;x<=w+10;x+=10)c.lineTo(x,edge(x));
+        c.lineTo(w,h+80);c.fill();
+        c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=6;c.beginPath(); // tajték
+        for(let x=0;x<=w+10;x+=10)c.lineTo(x,edge(x));
+        c.stroke();
+        if(i<2)return;
+        c.fillStyle="rgba(255,255,255,.4)";
+        for(const b of bubbles){
+          const by=y+40+((b.y-t*b.v*1.6)%1+1)%1*h;
+          if(by<h){c.beginPath();c.arc(b.x+Math.sin(t*9+b.y*9)*8,by,b.s,0,Math.PI*2);c.fill()}
+        }
+      });
+      const show=clamp((t-.34)/.14)*(1-clamp((t-.62)/.12));
+      if(show){ // felkelő nap és felirat
+        c.globalAlpha=show;
+        const cy=h*.4+(1-ease(clamp((t-.34)/.2)))*80,r=w*.17;
+        c.save();c.translate(w/2,cy);c.rotate(t*2);MOTIF.summer(c,r,0,"#ffc93c");c.restore();
+        c.fillStyle="#fff6df";c.textAlign="center";c.textBaseline="middle";c.font=`bold ${w*.14}px Georgia,serif`;
+        c.fillText("VAKÁCIÓ!",w/2,cy+r*2.3);
+      }
+    };
+  }else if(season==="mothersday"){ // középről kifelé virágba borul a képernyő
+    const cols=SEASON_META.mothersday.palette,gap=w/4,far=Math.hypot(w,h)/2;
+    const parts=[];
+    for(let y=0;y<h+gap;y+=gap*.82)for(let x=(parts.length%2)*gap/2;x<w+gap;x+=gap)
+      parts.push({x:x+(R()-.5)*gap*.3,y:y+(R()-.5)*gap*.3,s:gap*(.44+R()*.14),r:R()*6,col:cols[Math.floor(R()*3)]});
+    draw=t=>{
+      const out=clamp((t-.62)/.38);
+      for(const p of parts){
+        const g=clamp((t-.04-Math.hypot(p.x-w/2,p.y-h/2)/far*.25)/.16);if(!g)continue;
+        c.save();c.globalAlpha=1-out;c.translate(p.x+(p.x-w/2)*out*out,p.y+(p.y-h/2)*out*out);c.rotate(p.r+t*2);
+        MOTIF.womensday(c,p.s*(g+Math.sin(g*Math.PI)*.2),0,p.col);c.restore();
+      }
+      const show=clamp((t-.38)/.1)*(1-clamp((t-.62)/.1));
+      if(show){
+        c.globalAlpha=show;c.save();c.translate(w/2,h/2);heartPath(c,w*.36,"#fff1ea");c.restore();
+        c.fillStyle="#d9687f";c.textAlign="center";c.textBaseline="middle";c.font=`bold ${w*.085}px Georgia,serif`;
+        c.fillText("Anyák",w/2,h/2-w*.07);c.fillText("napja",w/2,h/2+w*.04);
+      }
+    };
+  }else if(season==="singlesday"){ // négy egyes huppan be: 11.11.
+    const cols=SEASON_META.singlesday.palette;
+    draw=(t,a)=>{
+      c.textAlign="center";c.textBaseline="middle";
+      cols.forEach((col,i)=>{
+        const g=ease(clamp((t-.05-i*.06)/.2));
+        c.globalAlpha=a;c.fillStyle=col;c.font=`bold ${w*.34}px Georgia,serif`;
+        c.fillText("1",w*(.2+i*.2),-h*.2+(h*.65)*g);
+      });
+      c.globalAlpha=a*clamp((t-.35)/.1);c.fillStyle="#f4efff";c.font=`bold ${w*.095}px Georgia,serif`;
+      c.fillText("Szinglik napja",w/2,h*.62);
+    };
+  }else if(season==="fathersday"){ // papírrepülők húznak csíkot a képernyőn át
+    const cols=["#2f7a72","#14403c","#e0b266","#1f5750"],n=8,bh=h/n;
+    const planes=make(n,(_,i)=>({d:R()*.08,col:cols[i%4]}));
+    draw=t=>{
+      c.globalAlpha=1;
+      planes.forEach((p,i)=>{
+        const head=-w*.2+w*1.4*ease(clamp((t-p.d)/.38)),tail=-w*.2+w*1.4*ease(clamp((t-.58-p.d)/.34));
+        if(head<=tail)return;
+        c.fillStyle=p.col;c.fillRect(tail,i*bh,head-tail,bh+1);
+        c.save();c.translate(head,i*bh+bh/2);paperPlane(c,Math.min(bh*.4,w*.1),"#4fb3a5");c.restore();
+      });
+      const show=clamp((t-.4)/.08)*(1-clamp((t-.58)/.08));
+      if(show){
+        c.globalAlpha=show;c.textAlign="center";c.textBaseline="middle";c.font=`bold ${w*.11}px Georgia,serif`;
+        c.lineWidth=8;c.lineJoin="round";c.strokeStyle="#0c2421";c.fillStyle="#fff6df";
+        for(const [txt,y] of [["Apák",h/2-w*.08],["napja",h/2+w*.08]]){c.strokeText(txt,w/2,y);c.fillText(txt,w/2,y)}
+      }
+    };
+  }else if(season==="valentine"){ // nyíl repül a szívbe, az dobogva megnő, majd szívecskékre pukkan
+    const cols=SEASON_META.valentine.palette,cx=w/2,cy=h/2,base=w*.2,full=Math.max(w,h)*1.5;
+    const parts=make(170,()=>({a:R()*Math.PI*2,v:.2+R(),s:8+R()*30,col:cols[Math.floor(R()*4)],r:(R()-.5)*2}));
+    draw=t=>{
+      const appear=clamp(t/.12),hit=clamp((t-.1)/.14),beat=t>.24&&t<.38?Math.abs(Math.sin((t-.24)/.14*Math.PI*2))*.28:0;
+      const grow=Math.pow(clamp((t-.37)/.12),3),pop=clamp((t-.55)/.45);
+      if(!pop){
+        c.globalAlpha=1;c.save();c.translate(cx,cy);
+        heartPath(c,base*appear*(1+beat)+(full-base)*grow,"#d12f4a");
+        const d=(1-hit*hit)*w; // a nyíl balról-lentről érkezik
+        c.rotate(-.5);c.translate(-d,0);c.globalAlpha=1-grow;
+        c.strokeStyle="#ffd0d8";c.lineWidth=7;c.lineCap="round";
+        c.beginPath();c.moveTo(-base*2,0);c.lineTo(hit<1?base*.5:-base*.7,0);c.moveTo(base*.8,0);c.lineTo(base*1.7,0);
+        for(const k of [0,18,36]){c.moveTo(-base*2+k,0);c.lineTo(-base*2+k-20,-20);c.moveTo(-base*2+k,0);c.lineTo(-base*2+k-20,20)}
+        c.stroke();
+        if(hit>=1)poly(c,"#ffd0d8",[[base*1.95,0],[base*1.6,-20],[base*1.6,20]]);
+        c.restore();return;
+      }
+      const e=1-Math.pow(1-pop,3);
+      c.globalAlpha=1-clamp(pop/.3);c.fillStyle="#d12f4a";c.fillRect(0,0,w,h);
+      for(const p of parts){
+        c.save();c.globalAlpha=1-clamp((pop-.5)/.5);
+        c.translate(cx+Math.cos(p.a)*p.v*w*e,cy+Math.sin(p.a)*p.v*h*.6*e+pop*pop*h*.3);c.rotate(p.r*pop*3);
+        heartPath(c,p.s,p.col);c.restore();
+      }
+    };
+  }else if(season==="womensday"){ // tulipánok nőnek fel, kinyílnak, majd szirmokra esnek
+    const cols=["#e8648f","#f4a9c4","#c4527c","#fbd0dd","#c99be8"],gap=w/4,rows=Math.ceil(h/(gap*.8))+1;
+    const parts=make(rows*6,(_,i)=>({x:(i%6-.5)*gap+(Math.floor(i/6)%2)*gap*.5+(R()-.5)*gap*.3,y:Math.floor(i/6)*gap*.8+(R()-.5)*gap*.3,
+      s:gap*(.6+R()*.2),d:R()*.1,col:cols[Math.floor(R()*cols.length)],r:(R()-.5)*.5,p:R()*6}));
+    const petal=(col,s,ang,open)=>{
+      c.save();c.rotate(ang*open);c.fillStyle=col;c.beginPath();c.moveTo(0,s*.5);
+      c.bezierCurveTo(-s*.75,s*.2,-s*.45,-s*.55,0,-s*.75);c.bezierCurveTo(s*.45,-s*.55,s*.75,s*.2,0,s*.5);
+      c.fill();c.strokeStyle="rgba(80,10,40,.3)";c.lineWidth=2;c.stroke();c.restore();
+    };
+    draw=t=>{
+      const out=clamp((t-.56)/.44);
+      for(const p of parts){ // szárak
+        const g=clamp((t-p.d)/.24);if(!g)continue;
+        const y=h+p.s+(p.y-h-p.s)*(1-Math.pow(1-g,3));
+        c.globalAlpha=1-clamp(out*2.5);c.strokeStyle="#3f8f3a";c.lineWidth=p.s*.09;c.lineCap="round";
+        c.beginPath();c.moveTo(p.x,h+20);c.quadraticCurveTo(p.x+p.r*p.s,(y+h)/2,p.x,y);c.stroke();
+      }
+      for(const p of parts){ // virágfejek
+        const g=clamp((t-p.d)/.24);if(!g)continue;
+        const y=h+p.s+(p.y-h-p.s)*(1-Math.pow(1-g,3)),open=clamp((t-.2-p.d)/.2),sz=p.s*(.45+.75*open);
+        c.save();c.globalAlpha=1-clamp((out-.6)/.4);
+        c.translate(p.x+Math.sin(t*9+p.p)*out*gap,y+out*out*h*(.9+p.p*.12));c.rotate(p.r+out*(p.p-3));
+        if(out){ // három külön szirom sodródik szét
+          [-1,0,1].forEach(k=>{c.save();c.translate(k*out*sz*1.4,Math.abs(k)*out*sz);petal(p.col,sz*(1-out*.35),k*.9+k*out*3,1);c.restore()});
+        }else{petal(p.col,sz,-.85,open);petal(p.col,sz,.85,open);petal(p.col,sz,0,1)}
+        c.restore();
+      }
+    };
+  }else if(season==="mensday"){ // bajusz beúszik, pödrődik, mindent eltakar, majd csokornyakkendő és szétnyílás
+    draw=t=>{
+      const base=w*.2,slide=1-Math.pow(1-clamp(t/.22),3),twirl=clamp((t-.2)/.18),grow=Math.pow(clamp((t-.34)/.13),3);
+      c.globalAlpha=1;
+      if(t<.54){
+        c.save();c.translate(-base*2+(w/2+base*2)*slide,h/2);
+        c.rotate(Math.sin(twirl*Math.PI*4)*.3*(1-grow));
+        c.fillStyle="#3b2416";mustachePath(c,base+(h*3.2-base)*grow);c.restore();
+      }
+      const cover=clamp((t-.45)/.05);if(!cover)return;
+      const split=ease(clamp((t-.68)/.3))*(w/2+20),r=w*.2*(1+Math.sin(clamp((t-.5)/.09)*Math.PI)*.35)*clamp((t-.49)/.04);
+      for(const dir of [-1,1]){
+        c.save();c.globalAlpha=cover;c.translate(dir*split,0);
+        c.beginPath();c.rect(dir<0?0:w/2,0,w/2+1,h);c.clip();
+        c.fillStyle="#14243c";c.fillRect(0,0,w,h);
+        c.fillStyle="#d9b46a";c.fillRect(dir<0?w/2-4:w/2,0,4,h);
+        c.translate(w/2,h/2);
+        if(r>1){
+          poly(c,"#5d8fd6",[[0,0],[r*1.6,-r],[r*1.6,r]]);poly(c,"#5d8fd6",[[0,0],[-r*1.6,-r],[-r*1.6,r]]);
+          c.fillStyle="#d9b46a";c.beginPath();c.roundRect(-r*.35,-r*.45,r*.7,r*.9,r*.18);c.fill();
+        }
+        c.restore();
+      }
+    };
+  }else if(season==="piday"){ // körző kört rajzol, a számjegyek bepörögnek, a kör kitágul
+    const PI="3.14159265358979323846264338327950288419716939937510582097494459230781640628620899";
+    const rad=Math.min(w,h)*.34,diag=Math.hypot(w,h),cx=w/2,cy=h/2;
+    draw=t=>{
+      const arc=ease(clamp((t-.03)/.27)),grow=ease(clamp((t-.34)/.14)),hole=ease(clamp((t-.64)/.34));
+      const disc=rad+(diag/2+10-rad)*grow,end=-Math.PI/2+arc*Math.PI*2;
+      c.globalAlpha=1;
+      c.fillStyle=`rgba(16,26,28,${clamp(t/.15)*(t<.48?.85:1)})`;
+      if(t<.48)c.fillRect(0,0,w,h);
+      if(grow){c.fillStyle="#12363a";c.beginPath();c.arc(cx,cy,disc,0,Math.PI*2);c.fill()}
+      c.strokeStyle="#6fe0c8";c.lineWidth=5;c.lineCap="round";
+      if(arc&&grow<1){c.beginPath();c.arc(cx,cy,disc,-Math.PI/2,end);c.stroke()}
+      if(t<.34){ // a körző
+        const px=cx+Math.cos(end)*rad,py=cy+Math.sin(end)*rad,hx=(cx+px)/2,hy=(cy+py)/2-rad*1.15;
+        c.strokeStyle="#c8d3e0";c.lineWidth=7;c.beginPath();c.moveTo(cx,cy);c.lineTo(hx,hy);c.lineTo(px,py);c.stroke();
+        c.lineWidth=10;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx,hy-30);c.stroke();
+        dot(c,hx,hy,11,11,"#f0cb69");dot(c,px,py,6,6,"#f0cb69");
+      }
+      c.textAlign="center";c.textBaseline="middle";
+      for(let i=0;i<PI.length;i++){
+        const g=clamp((t-.1-i*.0028)/.28);if(!g||g>=1)continue;
+        const rr=diag*.65*(1-g),an=i*.5+g*7;
+        c.globalAlpha=clamp(g*5)*clamp((1-g)*4);c.fillStyle=i%3?"#e9f4ef":"#f0cb69";
+        c.font=`${18+rr*.09}px Georgia,serif`;c.fillText(PI[i],cx+Math.cos(an)*rr,cy+Math.sin(an)*rr);
+      }
+      const show=clamp((t-.4)/.1);
+      if(show){
+        c.globalAlpha=show*(1-clamp((t-.64)/.14));c.fillStyle="#6fe0c8";
+        c.font=`${w*.62*(.6+.4*ease(show)+hole*.5)}px Georgia,serif`;c.fillText("π",cx,cy);
+      }
+      if(hole){ // a közepéből kinyílik az új téma
+        c.globalAlpha=1;c.globalCompositeOperation="destination-out";
+        c.beginPath();c.arc(cx,cy,hole*(diag/2+20),0,Math.PI*2);c.fill();
+        c.globalCompositeOperation="source-over";
+        c.strokeStyle="#6fe0c8";c.lineWidth=6;c.stroke();
+      }
+    };
+  }else if(season==="aprilfools"){ // porfelhő a sütiből
+    const puff=dustSprite(),r0=document.querySelector(".stage").getBoundingClientRect();
+    const ox=r0.left+r0.width/2,oy=r0.top+r0.height/2,big=Math.max(w,h);
+    const parts=make(190,()=>({x:R()*w*1.2-w*.1,y:R()*h*1.2-h*.1,s:big*(.18+R()*.3),d:R()*.14,r:R()*6,spin:(R()-.5)*2,dx:(R()-.5)*w*.6,dy:-R()*h*.25}));
+    draw=t=>{
+      for(const p of parts){
+        const g=clamp((t-p.d)/.3),out=Math.max(0,t-.54)/.46;
+        if(!g)continue;
+        const e=1-Math.pow(1-g,3),sz=p.s*(.2+.8*e+out*.5);
+        c.save();c.globalAlpha=clamp(g*3)*clamp(1-out);
+        c.translate(ox+(p.x-ox)*e+p.dx*out,oy+(p.y-oy)*e+p.dy*out);c.rotate(p.r+p.spin*t);
+        c.drawImage(puff,-sz/2,-sz/2,sz,sz);c.restore();
+      }
+    };
+  }else{ // újév: konfettiágyúk a két alsó sarokból
+    const cols=["#f0cb69","#fff3c4","#8ab4ff","#e36b7c","#9be7a8","#c79bff"];
+    const parts=make(1700,(_,i)=>({left:i%2===0,x:R()*w*1.1-w*.05,y:R()*h*1.1-h*.1,d:R()*.12,
+      s:6+R()*14,r:R()*6,spin:6+R()*14,col:cols[i%cols.length],fall:.6+R()}));
+    draw=t=>{
+      c.globalAlpha=1;
+      for(const p of parts){
+        const g=clamp((t-.05-p.d)/.34);
+        if(!g)continue;
+        const e=1-Math.pow(1-g,3),out=Math.max(0,t-.54)/.46,sx=p.left?0:w;
+        const px=sx+(p.x-sx)*e+Math.sin(t*10+p.r)*8;
+        const py=h+(p.y-h)*e-Math.sin(e*Math.PI)*h*.08+out*out*h*1.3*(.7+p.fall);
+        c.save();c.translate(px,py);c.rotate(p.r+t*p.spin);c.scale(1,Math.cos(p.r+t*p.spin*2));
+        c.fillStyle=p.col;c.fillRect(-p.s/2,-p.s*.8,p.s,p.s*1.6);c.restore();
+      }
+      // a két ágyú, lövéskor visszarúg
+      const show=clamp(t/.05)*clamp((.6-t)/.1),kick=Math.max(0,1-Math.abs(t-.1)/.07)*14;
+      if(!show)return;
+      c.globalAlpha=show;
+      for(const dir of [1,-1]){
+        c.save();c.translate(dir>0?0:w,h);c.scale(dir,1);c.rotate(-.9);c.translate(-kick,0);
+        c.fillStyle="#b63b3b";c.beginPath();c.moveTo(0,-22);c.lineTo(112,-36);c.lineTo(112,36);c.lineTo(0,22);c.fill();
+        c.fillStyle="#f0cb69";c.fillRect(104,-40,16,80);c.fillRect(48,-29,10,58);
+        c.restore();
+      }
+    };
+  }
+  const start=performance.now(),swapAt=season==="forradalom"?.32:["earthday","womensday","mensday","singlesday","piday","valentine","summer","mothersday","fathersday"].includes(season)?.5:.49;let swapped=false;
+  (function loop(now){
+    const t=Math.max(0,(now-start)/DUR);
+    if(t>=1){cv.remove();if(!swapped)swap();return}
+    // 0 → 1 (takarás), rövid tartás, majd vissza 0-ra
+    const k=t<.42?t/.42:t<.56?1:(1-t)/.44,a=k*k*(3-2*k);
+    if(!swapped&&t>=swapAt){swapped=true;swap()}
+    c.clearRect(0,0,w,h);
+    if(bg){c.globalAlpha=a;c.fillStyle=bg;c.fillRect(0,0,w,h)}
+    draw(t,a);
+    requestAnimationFrame(loop);
+  })(start);
+}
+
+/* ========== MÉRFÖLDKÖVEK ========== */
+const MILE_KEY="szerencsesuti.milestones.v1";
+const ICON_HEART='<path d="M12 21S3 15.500 3 9.200A4.700 4.700 0 0112 7a4.700 4.700 0 019 2.200C21 15.500 12 21 12 21z" fill="#d6454f"/>';
+const ICON_COOKIE='<path d="M3 17C1 11 6 5 11 5h2c5 0 10 6 8 12-1 2-4 2-6-.5L12 13l-3 3.500C7 19 4 19 3 17z" fill="#efc168" stroke="#a9682a" stroke-width="1"/>';
+const ICON_BONUS=ICON_COOKIE+'<path d="M19 1l1.2 2.8L23 5l-2.8 1.2L19 9l-1.2-2.800L15 5l2.8-1.2z" fill="#fff3a0"/>';
+const ICON_CAKE='<path d="M4 11h16v10H4z" fill="#d98a9e"/><path d="M4 11h16v3q-2 2.500-4 0-2 2.500-4 0-2 2.500-4 0-2 2.500-4 0z" fill="#fff4e0"/><path d="M11 6h2v5h-2z" fill="#8ab4ff"/><ellipse cx="12" cy="3.500" rx="1.500" ry="2.200" fill="#ffc53d"/>';
+const ICON_TOOL='<path d="M21 7a5.500 5.500 0 01-7.400 5.200L6.500 19.500a2.100 2.100 0 01-3-3l7.300-7.100A5.500 5.500 0 0117.500 2.500L14.500 6l.8 2.700 2.700.800 3.200-3.200q-.2.200-.2.700z" fill="#b9c2cc"/>';
+// secret: amíg nincs elérve, nem árulja el magát
+const MILESTONES=[
+  {id:"firstcookie",title:"Az első falat",desc:"Törd fel az első sütidet.",icon:ICON_COOKIE},
+  {id:"favorite",title:"Kedvencem!",desc:"Jelölj meg először egy kedvencet.",icon:ICON_HEART},
+  {id:"bonus",title:"Ragasztómester",desc:"Nézd meg a bónusz sütit.",icon:ICON_BONUS},
+  {id:"newyear",title:"Boldog új évet!",desc:"Új év, új én.",icon:SEASON_ICON.newyear},
+  {id:"stpatrick",title:"Szerencsés nap",desc:"No, this is Patrick!",icon:SEASON_ICON.stpatrick},
+  {id:"easter",title:"Boldog Húsvétot!",desc:"Locsolj meg valakit!",icon:SEASON_ICON.easter},
+  {id:"mothersday",title:"Anya, szeretlek!",desc:"Anyából csak egy van.",icon:SEASON_ICON.mothersday},
+  {id:"fathersday",title:"Apa a legjobb!",desc:"Apából csak egy van.",icon:SEASON_ICON.fathersday},
+  {id:"summer",title:"Vakáció!",desc:"Végre vége a sulinak.",icon:SEASON_ICON.summer},
+  {id:"forradalom",title:"1956 emléke",desc:"Megkezdődik a Kádár korszak.",icon:SEASON_ICON.forradalom},
+  {id:"halloween",title:"Csokit vagy csalunk!",desc:"Boldog Halloweent!",icon:SEASON_ICON.halloween},
+  {id:"christmas",title:"Fehér Karácsony!(?)",desc:"Hull a hó...",icon:SEASON_ICON.christmas},
+  {id:"valentine",title:"Szerelem van a levegőben",desc:"Boldogat a pároknak!",icon:SEASON_ICON.valentine},
+  {id:"womensday",title:"Boldog nőnapot!",desc:"Légy jelen a nemzetközi nőnapon.",icon:SEASON_ICON.womensday},
+  {id:"piday",title:"3,14159...",desc:"Hány számjegyet tudsz?",icon:SEASON_ICON.piday},
+  {id:"aprilfools",title:"Április bolondja!",desc:"Fürödj egyet.",icon:SEASON_ICON.aprilfools},
+  {id:"earthday",title:"Zöld szív",desc:"Vigyázzunk a földre.",icon:SEASON_ICON.earthday},
+  {id:"mensday",title:"Boldog férfinapot!",desc:"Légy jelen a nemzetközi férfinapon.",icon:SEASON_ICON.mensday},
+  {id:"singlesday",title:"Egyedül is remek!",desc:"A jó dolgok időbe telnek.",icon:SEASON_ICON.singlesday},
+  {id:"santa",title:"Láttam a Mikulást!",desc:"Tényleg létezik!",icon:SEASON_ICON.christmas+'<path d="M3 3h6M2 7h4" stroke="#e8c468" stroke-width="1.6" stroke-linecap="round"/>'},
+  {id:"pumpkin",title:"Boo!",desc:"Tökre ijesztő!.",icon:SEASON_ICON.halloween},
+  {id:"streak1",title:"Első nap",desc:"Kezdj el egy sorozatot.",icon:'<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-10z" fill="#ff8a3d"/>'},
+  {id:"streak7",title:"Egy hete veled",desc:"Törj sütit 7 egymást követő napon.",icon:'<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-10z" fill="#ff8a3d"/>'},
+  {id:"streak30",title:"Hűséges társ",desc:"Törj sütit 30 egymást követő napon.",icon:'<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-10z" fill="#ff8a3d"/>'},
+  {id:"streak365",title:"Egy teljes év",desc:"Törj sütit 365 egymást követő napon.",icon:'<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-10z" fill="#ff8a3d"/>'},
+  {id:"count10",title:"Gyűjtögető",desc:"Gyűjts 10 sütit az üvegbe.",icon:'<path d="M7 3h10v3H7zM6 7h12q2 2 2 5v7q0 2-2 2H6q-2 0-2-2v-7q0-3 2-5z" fill="#8ec9d6"/><circle cx="10" cy="16" r="3" fill="#efc168"/><circle cx="15" cy="13" r="2.500" fill="#e3ab55"/>'},
+  {id:"count50",title:"Telik az üveg",desc:"Gyűjts 50 sütit az üvegbe.",icon:'<path d="M7 3h10v3H7zM6 7h12q2 2 2 5v7q0 2-2 2H6q-2 0-2-2v-7q0-3 2-5z" fill="#8ec9d6"/><circle cx="10" cy="16" r="3" fill="#efc168"/><circle cx="15" cy="13" r="2.500" fill="#e3ab55"/>'},
+  {id:"count100",title:"Sütibáró",desc:"Gyűjts 100 sütit az üvegbe.",icon:'<path d="M7 3h10v3H7zM6 7h12q2 2 2 5v7q0 2-2 2H6q-2 0-2-2v-7q0-3 2-5z" fill="#8ec9d6"/><circle cx="10" cy="16" r="3" fill="#efc168"/><circle cx="15" cy="13" r="2.500" fill="#e3ab55"/>'},
+  {id:"owl",title:"Éjjeli bagoly",desc:"Törj sütit 22:00 és 03:00 között.",icon:'<path d="M20 15A9 9 0 119 4a7 7 0 0011 11z" fill="#c9a2ff"/>'},
+  {id:"early",title:"Korán kelő",desc:"Törj sütit 03:01 és 06:00 között.",icon:'<path d="M5 17a7 7 0 0114 0z" fill="#ff9f5a"/><path d="M2 20h20M12 4v4M4 9l3 3M20 9l-3 3" stroke="#ffc93c" stroke-width="2" stroke-linecap="round"/>'},
+  {id:"morning",title:"Jó reggelt!",desc:"Törj sütit 06:01 és 10:00 között.",icon:'<path d="M4 9h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5z" fill="#d98a5e"/><path d="M17 11h1a3 3 0 010 6h-2M8 3v3M12 3v3" fill="none" stroke="#f4e8cc" stroke-width="1.800" stroke-linecap="round"/>'},
+  {id:"picky",title:"Finnyás",desc:"Próbáld ki mind a négy alapszínt.",icon:'<path d="M12 3a9 9 0 100 18c3 0 0-4 3-5s6 1 6-4-4-9-9-9z" fill="#f4e8cc"/><circle cx="8" cy="9" r="1.800" fill="#a5322c"/><circle cx="13" cy="7" r="1.800" fill="#3f7d4a"/><circle cx="7" cy="14" r="1.800" fill="#34649c"/><circle cx="17" cy="10" r="1.800" fill="#7a4a9e"/>'},
+  {id:"wish",title:"Kívánj valamit!",desc:"Törj sütit pontban 11:11-kor vagy 22:22-kor.",icon:'<path d="M12 2l2.600 7.400L22 12l-7.400 2.600L12 22l-2.600-7.400L2 12l7.400-2.600z" fill="#ffe27a"/>'},
+  {id:"sharer",title:"Megosztó",desc:"Ossz meg egy sütit képként.",icon:'<path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8" fill="none" stroke="#8ab4ff" stroke-width="2.400"/>'},
+  {id:"backup",title:"Biztos, ami biztos",desc:"Mentsd el az üveget fájlba.",icon:'<path d="M4 4h13l3 3v13H4z" fill="#8ec9d6"/><path d="M8 4h8v5H8zM7 13h10v7H7z" fill="#1d1314"/>'},
+  {id:"fav10",title:"Válogatós szív",desc:"Gyűjts 10 kedvenc cetlit.",icon:ICON_HEART},
+  {id:"lunch",title:"Ebédszünet",desc:"Törj sütit 12:00 és 13:00 között.",icon:ICON_COOKIE},
+  {id:"weekend",title:"Hétvégi nasi",desc:"Törj sütit szombaton és vasárnap is ugyanazon a hétvégén.",icon:ICON_COOKIE},
+  {id:"hunter",title:"Ünnepvadász",desc:"Szerezd meg az összes ünnepi mérföldkövet.",icon:SEASON_ICON.newyear},
+  {id:"nostalgia",title:"Nosztalgia",desc:"Nyiss meg egy legalább 30 napos cetlit.",icon:ICON_HEART},
+  {id:"punctual",title:"Pontos, mint az óra",desc:"Törj sütit 3 egymást követő napon ugyanabban az órában.",icon:ICON_COOKIE},
+  {id:"patience",title:"Türelem",desc:"Várd ki, amíg a visszaszámláló nullára ér.",icon:ICON_COOKIE},
+  {id:"greedy",title:"Mohó",desc:"Koppints 5-ször a már feltört sütire.",icon:ICON_COOKIE},
+  {id:"cleanup",title:"Meggondoltam magam",desc:"Vedd le egy cetliről a kedvenc jelölést.",icon:ICON_HEART},
+  {id:"pidigits",title:"Pí-mester",desc:"Pí napján győzd le a Pitét: 50 számjegy a píből.",icon:SEASON_ICON.piday},
+  {id:"sleepy",title:"Csendes pihenő",desc:"Hagyd a sütit 2 percig háborítatlanul, amíg elalszik.",icon:ICON_COOKIE},
+  {id:"maxi",title:"Maximalista",desc:"Szerezd meg az összes többi fő mérföldkövet.",icon:'<path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z" fill="#f0cb69"/>'},
+  {id:"friday13",title:"Nem vagy babonás",desc:"Légy jelen péntek 13-án.",icon:'<path d="M4 4l5 4h6l5-4v10a8 7 0 01-16 0z" fill="#8a8f9e"/><path d="M8 13h2M14 13h2M11 16h2" stroke="#1d1314" stroke-width="1.800" stroke-linecap="round"/>',extra:true,hint:"Van, aki ilyenkor ki sem mozdul."},
+  {id:"leapday",title:"Ritka vendég",desc:"Légy jelen szökőnapon.",icon:'<circle cx="12" cy="12" r="10" fill="#5fe0c0"/><text x="12" y="16" font-size="11" text-anchor="middle" fill="#123" font-weight="bold">29</text>',extra:true,hint:"Négyévente csak egyszer jön el."},
+  {id:"superstitious",title:"Túlbabonás",desc:"Törj sütit november 11-én 11:11-kor.",icon:'<path d="M12 2l2.600 7.400L22 12l-7.400 2.600L12 22l-2.600-7.400L2 12l7.400-2.600z" fill="#c9a2ff"/>',secret:true,extra:true,hint:"Sok-sok egyes egyszerre..."},
+  {id:"comeback",title:"Hiányoztál!",desc:"Térj vissza 30 nap kihagyás után.",icon:ICON_HEART,extra:true,hint:"Néha jó egy kis szünet..."},
+  {id:"anniversary",title:"Boldog évfordulót!",desc:"Törj sütit legalább egy évvel az első után.",icon:ICON_CAKE,extra:true,hint:"Az idő repül, a süti marad."},
+  {id:"meaning",title:"Az élet értelme",desc:"Találd meg a cetlit az élet értelméről.",icon:ICON_COOKIE,extra:true,hint:"A nagy kérdésre is van süti."},
+  {id:"contributor",title:"Társalkotó",desc:"Hozzátettél valamit a Szerencsesütihez.",icon:ICON_TOOL,extra:true,hint:"A jó ötletek jutalmat érnek."},
+  {id:"wrongcode",title:"Mellétrafáltál",desc:"Beírtál egy rossz kódot.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"finnyas",title:"Finnyás",desc:"Kikapcsoltad az effekteket és az évszakos témákat is. 🙄",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"turelmetlen",title:"Türelmetlen",desc:"Tízszer megkopogtattad a visszaszámlálót.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"mokuskerek",title:"Mókuskerék",desc:"Harmincszor váltottál fület egy percen belül.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"identitas",title:"Identitásválság",desc:"Ötször megváltoztattad a becenevedet.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"kerested",title:"Ezt kerested?",desc:"Mérföldkőre kerestél a befőttesüvegben.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"nevrokon",title:"Névrokon",desc:"Süti lett a beceneved.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"visszaeso",title:"Visszaeső",desc:"Egy nap alatt tízszer nyitottad meg az appot.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"onimado",title:"Önimádó",desc:"Hússzor nyitottad meg a profilodat.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"hatvanhet",title:"Six seven",desc:"67 süti gyűlt össze.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"anonim",title:"Anonim",desc:"Üresen hagytad a becenevedet.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"retro1",title:"Retró játék #1",desc:"15 pontot repültél a sütivel.",icon:ICON_TOOL,extra:true,titok:true},
+  {id:"palindrome",title:"Palindrom nap",desc:"Törj sütit egy oda-vissza egyforma dátumon.",icon:ICON_COOKIE,extra:true,hint:"Ez a nap mindkét irányból ugyanaz."},
+  {id:"dejavu",title:"Déjà vu",desc:"Kapd meg kétszer ugyanazt a cetlit.",icon:ICON_COOKIE,extra:true,hint:"Mintha ezt már olvastad volna..."},
+  {id:"hacker",title:"Hacker",desc:"Elolvastad a kódot, és követted az utasítást.",icon:ICON_TOOL,extra:true,hidden:true},
+  {id:"deep",title:"Mélyre ástál",desc:"Megtaláltad, ami a lista alatt rejtőzött.",icon:ICON_TOOL,extra:true,hidden:true},
+  {id:"birthday",title:"Különleges üzenet...",desc:"...Egy különleges embernek.",icon:ICON_CAKE,secret:true,extra:true,hint:"Évente egyszer valaki gyertyát fúj."},
+  {id:"devpanel",title:"Kulisszák mögött",desc:"Juss be a teszt panelre.",icon:ICON_TOOL,secret:true,extra:true,hint:"Nem minden gomb látszik elsőre."}
+];
+// ami már korábban megtörtént, az is számít
+function syncMilestones(){
+  if(state.history.some(e=>!e.bonus))unlockMilestone("firstcookie");
+  if(state.history.some(e=>e.f))unlockMilestone("favorite");
+  if(state.history.some(e=>e.bonus))unlockMilestone("bonus");
+  if(!prefs.fx&&!prefs.seasons)unlockMilestone("finnyas");
+  progressMiles();
+  dateMiles();
+  colorMiles();
+  maxiMile();
+}
+// sorozat (a valaha volt leghosszabb) és az üvegben lévő sütik száma
+function progressMiles(){
+  let best=0,run=0,prev=null;
+  for(const n of [...new Set(state.history.map(e=>dayNum(e.d)))].sort((a,b)=>a-b)){
+    run=n-prev===1?run+1:1;prev=n;best=Math.max(best,run);
+  }
+  for(const k of [1,7,30,365])if(best>=k)unlockMilestone("streak"+k);
+  for(const k of [10,50,100])if(state.history.length>=k)unlockMilestone("count"+k);
+  if(state.history.length>=67)unlockMilestone("hatvanhet");
+  if(state.history.filter(e=>e.f).length>=10)unlockMilestone("fav10");
+  if(state.history.some(e=>e.i>=0&&isMeaningOfLife(FORTUNES[e.i])))unlockMilestone("meaning");
+  const seen=state.history.filter(e=>e.i>=0).map(e=>e.i);
+  if(new Set(seen).size<seen.length)unlockMilestone("dejavu");
+  const days=[...new Set(state.history.map(e=>dayNum(e.d)))].sort((a,b)=>a-b);
+  if(days.some((n,i)=>i&&n-days[i-1]>30))unlockMilestone("comeback");
+  if(days.length&&days[days.length-1]-days[0]>=365)unlockMilestone("anniversary");
+  if(days.some((n,i)=>(n+4)%7===6&&days[i+1]===n+1))unlockMilestone("weekend");
+}
+function dateMiles(d=new Date()){
+  if(d.getDay()===5&&d.getDate()===13)unlockMilestone("friday13");
+  if(d.getMonth()===1&&d.getDate()===29)unlockMilestone("leapday");
+}
+// csak valódi süti feltörésekor
+function crackMiles(){
+  const d=new Date(),t=d.getHours()*60+d.getMinutes();
+  if(t>=1320||t<=180)unlockMilestone("owl");
+  else if(t<=360)unlockMilestone("early");
+  else if(t<=600)unlockMilestone("morning");
+  if(t>=720&&t<=780)unlockMilestone("lunch");
+  if(t===671||t===1342)unlockMilestone("wish"); // 11:11 vagy 22:22
+  if(d.getMonth()===10&&d.getDate()===11&&t===671)unlockMilestone("superstitious");
+  const day=dayNum(dateKey(d)),p=state.hourRun,r=dateKey(d).replace(/-/g,"");
+  if(!p||p.day!==day){
+    state.hourRun={day,h:d.getHours(),n:p&&day-p.day===1&&p.h===d.getHours()?p.n+1:1};save();
+    if(state.hourRun.n>=3)unlockMilestone("punctual");
+  }
+  if(r===[...r].reverse().join(""))unlockMilestone("palindrome");
+  dateMiles(d);
+  progressMiles();
+}
+function colorMiles(){
+  if(!state.colors.includes(prefs.color)){state.colors.push(prefs.color);save()}
+  if(Object.keys(BASE_COLORS).every(c=>state.colors.includes(c)))unlockMilestone("picky");
+}
+function maxiMile(){
+  const got=getMiles();
+  const holidays=MILESTONES.filter(m=>m.id!=="none"&&SEASON_META[m.id]);
+  if(!got.hunter&&holidays.every(m=>got[m.id]))unlockMilestone("hunter");
+  if(MILESTONES.every(m=>m.extra||m.id==="maxi"||got[m.id]))unlockMilestone("maxi");
+}
+function getMiles(){
+  try{const v=JSON.parse(localStorage.getItem(MILE_KEY));return v&&typeof v==="object"?v:{}}catch(e){return {}}
+}
+const toastQueue=[];
+let toasting=false;
+function unlockMilestone(id){
+  const m=MILESTONES.find(x=>x.id===id),got=getMiles();
+  if(!m||got[id])return;
+  got[id]=dateKey();
+  try{localStorage.setItem(MILE_KEY,JSON.stringify(got))}catch(e){return}
+  toastQueue.push(m);nextToast();
+  if(id!=="maxi")maxiMile();
+}
+function nextToast(){
+  if(toasting||!toastQueue.length)return;
+  toasting=true;
+  if(document.querySelector(".transition")){ // megvárja, míg az átmenet lemegy
+    setTimeout(()=>{toasting=false;nextToast()},300);return;
+  }
+  const m=toastQueue.shift(),t=document.createElement("div");
+  t.className="toast";t.setAttribute("role","status");
+  t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><div><b>Mérföldkő elérve!</b><span>${m.title}</span></div>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.remove();toasting=false;nextToast()},4200);
+}
+// nehézségi szintek
+const LEVELS=["Nagyon könnyű","Könnyű","Közepes","Nehéz","Nagyon nehéz","Lehetetlen"];
+const LEVEL_IDS=[
+  "summer firstcookie favorite streak1 sharer backup picky greedy cleanup wrongcode finnyas turelmetlen mokuskerek identitas kerested nevrokon visszaeso onimado hatvanhet anonim retro1",
+  "christmas halloween easter newyear morning weekend sleepy",
+  "bonus streak7 count10 stpatrick mothersday fathersday forradalom valentine womensday piday aprilfools earthday mensday singlesday santa pumpkin lunch owl fav10 patience",
+  "streak30 count50 early wish punctual nostalgia friday13 comeback deep pidigits meaning contributor dejavu",
+  "count100 hunter anniversary leapday superstitious hacker",
+  "streak365 maxi palindrome birthday devpanel"
+].map(g=>g.split(" "));
+function renderMiles(){
+  const got=getMiles();
+  const card=m=>{
+    const li=document.createElement("li"),done=got[m.id];
+    li.className=done?"done":"";
+    const lv=Math.max(0,LEVEL_IDS.findIndex(g=>g.includes(m.id)));
+    const hide=(m.id==="devpanel"||m.titok)&&!done;
+    li.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><div><b>${hide?"???":m.title}</b><span>${m.titok&&!done?"???":!done&&m.hint?m.hint:m.desc}</span><small>${done?"Elérve: "+fmtDate(done):"Még zárolva"}</small></div><em class="diff d${lv}">${LEVELS[lv]}</em>`;
+    return li;
+  };
+  const rows=[];
+  for(const [name,kind] of [["Fő mérföldkövek",0],["Extrák",1],["Titkok",2]]){
+    const group=MILESTONES.filter(m=>(m.titok?2:m.extra?1:0)===kind&&(!m.hidden||got[m.id])),head=document.createElement("li");
+    head.className="group";
+    head.innerHTML=`<h3>${name}</h3><span>${group.filter(m=>got[m.id]).length} / ${group.length}</span>`;
+    rows.push(head,...group.map(card));
+  }
+  $("mileList").replaceChildren(...rows);
+}
+
+/* ========== ÚJABB TÉMÁK MOTÍVUMAI (hulló effekt + megosztási kép) ========== */
+const ease=v=>v*v*(3-2*v);
+const mustachePath=(x,r)=>{
+  x.beginPath();x.moveTo(0,-r*.2);x.bezierCurveTo(r*.7,-r*.9,r*1.2,r*.5,r*1.9,-r*.3);x.bezierCurveTo(r*1.6,r,r*.6,r*.9,0,r*.25);
+  x.bezierCurveTo(-r*.6,r*.9,-r*1.6,r,-r*1.9,-r*.3);x.bezierCurveTo(-r*1.2,r*.5,-r*.7,-r*.9,0,-r*.2);x.fill();
+};
+const dot=(x,cx,cy,rx,ry,col,rot=0)=>{x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2);x.fill()};
+const heartPath=(x,r,col)=>{ // r: fél szélesség körül
+  x.fillStyle=col;x.beginPath();x.moveTo(0,r*.95);
+  x.bezierCurveTo(-r*1.7,-r*.15,-r*.9,-r*1.35,0,-r*.5);x.bezierCurveTo(r*.9,-r*1.35,r*1.7,-r*.15,0,r*.95);x.fill();
+};
+const paperPlane=(x,r,col)=>{ // jobbra néz
+  x.fillStyle="#f3f6f4";x.beginPath();x.moveTo(r*1.6,0);x.lineTo(-r*1.2,-r);x.lineTo(-r*.6,0);x.fill();
+  x.fillStyle=col;x.beginPath();x.moveTo(r*1.6,0);x.lineTo(-r*1.2,r*.8);x.lineTo(-r*.6,0);x.fill();
+};
+const MOTIF={
+  mothersday(x,r,v,col){ // virágok és szívek
+    if(v%2)heartPath(x,r*1.2,col);else MOTIF.womensday(x,r,v,col);
+  },
+  fathersday(x,r,v,col){ // papírrepülők
+    x.rotate(-.35);paperPlane(x,r*1.2,col);
+  },
+  summer(x,r,v,col){ // napocskák, fagyik, dinnyeszeletek
+    if(v%3===0){
+      x.strokeStyle="#ffc93c";x.lineWidth=r*.22;x.lineCap="round";x.beginPath();
+      for(let k=0;k<8;k++){const a=k*Math.PI/4;x.moveTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95);x.lineTo(Math.cos(a)*r*1.4,Math.sin(a)*r*1.4)}
+      x.stroke();dot(x,0,0,r*.7,r*.7,"#ffc93c");
+    }else if(v%3===1){
+      x.fillStyle="#d99a4e";x.beginPath();x.moveTo(-r*.7,0);x.lineTo(r*.7,0);x.lineTo(0,r*1.7);x.fill();
+      dot(x,0,-r*.25,r*.8,r*.7,col);dot(x,0,-r*.95,r*.55,r*.5,"#ffd0d8");
+    }else{
+      const half=(rad,c)=>{x.fillStyle=c;x.beginPath();x.arc(0,-r*.3,rad,0,Math.PI);x.fill()};
+      half(r*1.4,"#3f9e4a");half(r*1.18,"#f4f1d8");half(r,"#f0505f");
+      for(const [a,b] of [[-.5,.1],[0,.35],[.5,.1]])dot(x,a*r,b*r,r*.08,r*.13,"#2a1a14");
+    }
+  },
+  valentine(x,r,v,col){ // szívek
+    heartPath(x,r*1.25,col);dot(x,-r*.6,-r*.45,r*.18,r*.28,"rgba(255,255,255,.55)",.7);
+  },
+  aprilfools(x,r,v,col){ // ?! és bohócok
+    if(v%3===0){x.font=`${r*2.6}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText("🤡",0,0);return}
+    x.fillStyle=col;x.font=`bold ${r*3}px Georgia,serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(v%3===1?"?":"!",0,0);
+  },
+  earthday(x,r,v,col){ // levelek
+    x.fillStyle=col;x.beginPath();x.moveTo(0,-r*1.6);x.quadraticCurveTo(r*1.3,-r*.3,0,r*1.4);x.quadraticCurveTo(-r*1.3,-r*.3,0,-r*1.6);x.fill();
+    x.strokeStyle="rgba(20,60,30,.6)";x.lineWidth=Math.max(1,r*.12);x.beginPath();x.moveTo(0,-r);x.lineTo(0,r*1.8);x.stroke();
+  },
+  womensday(x,r,v,col){ // virágfejek
+    for(let k=0;k<5;k++){const a=k*Math.PI*2/5;dot(x,Math.cos(a)*r*.75,Math.sin(a)*r*.75,r*.68,r*.46,col,a)}
+    dot(x,0,0,r*.45,r*.45,"#ffd966");
+  },
+  singlesday(x,r,v,col){ // egyesek és csillagok
+    x.fillStyle=col;x.font=`bold ${r*3.2}px Georgia,serif`;x.textAlign="center";x.textBaseline="middle";
+    x.fillText(v%3===2?"★":"1",0,0);
+  },
+  mensday(x,r,v,col){ // bajuszok és csokornyakkendők
+    x.fillStyle=col;
+    if(v%2){
+      mustachePath(x,r);
+    }else{
+      x.beginPath();x.moveTo(0,0);x.lineTo(r*1.6,-r);x.lineTo(r*1.6,r);x.lineTo(0,0);x.lineTo(-r*1.6,-r);x.lineTo(-r*1.6,r);x.fill();
+      dot(x,0,0,r*.4,r*.45,"#d9b46a");
+    }
+  },
+  piday(x,r,v,col){ // pí jelek és számjegyek
+    x.fillStyle=col;x.font=`${r*3.2}px Georgia,serif`;x.textAlign="center";x.textBaseline="middle";
+    x.fillText(v%3===0?"π":"3141592653589793"[v%16],0,0);
+  }
+};
+
+/* subtle seasonal canvas particles */
+(function setupSeasonFx(){
+  const canvas=document.getElementById("fxCanvas");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  let w=0,h=0,particles=[];
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    w=canvas.width=Math.floor(innerWidth*dpr);
+    h=canvas.height=Math.floor(innerHeight*dpr);
+    canvas.style.width=innerWidth+"px";
+    canvas.style.height=innerHeight+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(){
+    const count=activeSeason==="christmas"?26:activeSeason==="newyear"?40:activeSeason==="easter"?24:MOTIF[activeSeason]?22:activeSeason==="stpatrick"?22:activeSeason==="forradalom"?11:activeSeason==="halloween"?42:0;
+    const pal=(SEASON_META[activeSeason]||SEASON_META.none).palette;
+    particles=Array.from({length:count},()=>({
+      x:Math.random()*innerWidth,
+      y:Math.random()*innerHeight,
+      r:activeSeason==="christmas"?1.6+Math.random()*2.4:2+Math.random()*3,
+      vy:activeSeason==="halloween"?4+Math.random()*4:activeSeason==="newyear"?0.8+Math.random()*1.2:0.35+Math.random()*0.75,
+      vx:activeSeason==="halloween"?0:(Math.random()-0.5)*0.6,
+      phase:Math.random()*Math.PI*2,
+      color:pal[Math.floor(Math.random()*pal.length)]
+    }));
+    particles.forEach((p,i)=>p.v=i);
+    if(activeSeason==="forradalom")particles.forEach((p,i)=>p.burn=i%2===0);
+  }
+  resize();seed();
+  addEventListener("resize",()=>{resize();seed();});
+  document.addEventListener("seasonchange",seed);
+  function snowflake(p){
+    const R=p.r*2.4;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase*0.3);
+    ctx.globalAlpha=0.75;ctx.strokeStyle="#fff";ctx.lineWidth=1.1;ctx.lineCap="round";
+    ctx.beginPath();
+    for(let k=0;k<6;k++){
+      ctx.moveTo(0,0);ctx.lineTo(0,-R);
+      ctx.moveTo(-R*0.3,-R*0.85);ctx.lineTo(0,-R*0.55);ctx.lineTo(R*0.3,-R*0.85);
+      ctx.rotate(Math.PI/3);
+    }
+    ctx.stroke();ctx.restore();
+  }
+  function bloodDrop(p){
+    const r=p.r*0.7,len=r*6;
+    ctx.globalAlpha=0.7;ctx.fillStyle="#b3101c";
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y-len);
+    ctx.lineTo(p.x+r,p.y);
+    ctx.arc(p.x,p.y,r,0,Math.PI);
+    ctx.closePath();ctx.fill();
+  }
+  function petal(p){
+    const r=p.r*2;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase*0.6);
+    ctx.scale(1,0.55+0.4*Math.abs(Math.sin(p.phase)));
+    ctx.globalAlpha=0.75;ctx.fillStyle=p.r>3.5?"#f7c6d9":"#fbdde8";
+    ctx.beginPath();ctx.moveTo(0,-r);
+    ctx.bezierCurveTo(r*1.3,-r*0.6,r*0.7,r,0,r);
+    ctx.bezierCurveTo(-r*0.7,r,-r*1.3,-r*0.6,0,-r);
+    ctx.fill();ctx.restore();
+  }
+  function clover(p){
+    const r=p.r*1.7;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase*0.5);
+    ctx.globalAlpha=0.8;ctx.fillStyle=p.color==="#efc94c"?"#8bd16a":p.color;
+    ctx.strokeStyle="#3f8f3a";ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(r*0.2,r,r*0.8,r*1.6);ctx.stroke();
+    for(let k=0;k<4;k++){ // négy szív alakú levél
+      ctx.beginPath();ctx.moveTo(0,0);
+      ctx.bezierCurveTo(-r*1.1,-r*0.4,-r*0.7,-r*1.5,0,-r);
+      ctx.bezierCurveTo(r*0.7,-r*1.5,r*1.1,-r*0.4,0,0);
+      ctx.fill();ctx.rotate(Math.PI/2);
+    }
+    ctx.restore();
+  }
+  function holedFlag(p){
+    const W=p.r*7,H=p.r*4.6;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(p.phase)*0.25);
+    ctx.beginPath();ctx.rect(-W/2,-H/2,W,H);ctx.arc(0,0,H*0.28,0,Math.PI*2);ctx.clip("evenodd");
+    ctx.globalAlpha=0.6;
+    ["#cd2a3e","#fff","#436f4d"].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(-W/2,-H/2+i*H/3,W,H/3+0.5)});
+    ctx.restore();
+  }
+  function burningSovietFlag(p){
+    const W=p.r*7.5,H=p.r*4.8,t=p.phase*6;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(0.35+Math.sin(p.phase)*0.3);
+    ctx.globalAlpha=0.85;
+    // lángok a zászló felső éle és vége mentén
+    for(const [col,size] of [["#ff6a00",1],["#ffd23f",0.55]]){
+      ctx.fillStyle=col;ctx.beginPath();
+      for(let i=0;i<5;i++){
+        const bx=-W/2+W*(i+0.5)/5,f=H*(0.5+0.35*Math.sin(t+i*2.1)+i*0.12)*size;
+        ctx.moveTo(bx-W/9,-H/2+3);ctx.quadraticCurveTo(bx-W/12,-H/2-f*0.4,bx+W/10,-H/2-f);
+        ctx.quadraticCurveTo(bx+W/14,-H/2-f*0.3,bx+W/9,-H/2+3);
+      }
+      ctx.fill();
+    }
+    ctx.fillStyle="#b5121b";ctx.beginPath(); // megperzselt szélű vörös zászló
+    ctx.moveTo(-W/2,-H/2);ctx.lineTo(W*0.42,-H/2);ctx.lineTo(W/2,-H*0.2);ctx.lineTo(W*0.36,0);
+    ctx.lineTo(W*0.48,H*0.3);ctx.lineTo(W*0.34,H/2);ctx.lineTo(-W/2,H/2);ctx.fill();
+    ctx.strokeStyle="#2a0d08";ctx.lineWidth=1.5;ctx.stroke();
+    // sarló és kalapács
+    ctx.strokeStyle="#ffd23f";ctx.lineWidth=Math.max(1,H*0.09);ctx.lineCap="round";
+    ctx.translate(-W*0.22,0);
+    ctx.beginPath();ctx.arc(0,0,H*0.24,-Math.PI*0.45,Math.PI*0.75);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(H*0.2,H*0.22);ctx.lineTo(-H*0.12,-H*0.1);
+    ctx.moveTo(-H*0.22,-H*0.04);ctx.lineTo(-H*0.04,-H*0.22);ctx.stroke();
+    ctx.restore();
+  }
+  function confetti(p){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase*1.5);
+    ctx.scale(1,Math.cos(p.phase*3)); // pörgés
+    ctx.globalAlpha=0.85;ctx.fillStyle=p.r>3?"#f0cb69":"#fff0b8";
+    ctx.fillRect(-p.r,-p.r*1.6,p.r*2,p.r*3.2);
+    ctx.restore();
+  }
+  function frame(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&prefs.fx&&particles.length){
+      for(const p of particles){
+        p.phase+=0.02;
+        p.x+=p.vx+(activeSeason==="halloween"?0:Math.sin(p.phase)*0.25);
+        p.y+=p.vy;
+        if(p.y>innerHeight+12)p.y=-12;
+        if(p.y<-12)p.y=innerHeight+12;
+        if(p.x>innerWidth+12)p.x=-12;
+        if(p.x<-12)p.x=innerWidth+12;
+        ctx.globalAlpha=activeSeason==="newyear"?0.35+0.35*Math.sin(p.phase*2):0.45;
+        ctx.fillStyle=p.color;
+        if(MOTIF[activeSeason]){
+          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(p.phase)*0.5);ctx.globalAlpha=0.7;
+          MOTIF[activeSeason](ctx,p.r*1.8,p.v,p.color);ctx.restore();
+        }else if(activeSeason==="christmas"){
+          snowflake(p);
+        }else if(activeSeason==="halloween"){
+          bloodDrop(p);
+        }else if(activeSeason==="forradalom"){
+          if(p.burn)burningSovietFlag(p);else holedFlag(p);
+        }else if(activeSeason==="stpatrick"){
+          clover(p);
+        }else if(activeSeason==="easter"){
+          petal(p);
+        }else if(activeSeason==="newyear"){
+          confetti(p);
+        }else{
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha=1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+
+/* ========== UI ========== */
+const $=id=>document.getElementById(id);
+const app=$("app"),cookieBtn=$("cookieBtn");
+let shown=null,preview=false,queuedPreview=null,busy=false,favOnly=false,shareBlob=null,renderId=0;
+const fmtDate=(k,opt)=>{const[y,m,d]=k.split("-").map(Number);return new Intl.DateTimeFormat("hu-HU",opt||{year:"numeric",month:"short",day:"numeric"}).format(new Date(y,m-1,d))};
+
+const SPEAKER='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>';
+function renderChrome(){
+  $("muteBtn").innerHTML=SPEAKER+(state.muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/>')+"</svg>";
+  $("muteBtn").setAttribute("aria-pressed",state.muted);
+  $("today").textContent=fmtDate(dateKey(),{month:"long",day:"numeric",weekday:"long"});
+  $("jarCount").textContent=state.history.length||"";
+  const days=streak();
+  $("streak").textContent=`🔥 ${days}`;
+}
+function renderSlip(){
+  if(!shown)return;
+  const isBonus=Boolean(shown.bonus);
+  const raw=textFor(shown);
+  const {text,cite}=formatFortune(raw);
+  const slip=$("slip");
+  slip.classList.toggle("bonus-slip", isBonus);
+  slip.classList.toggle("prank-slip", Boolean(shown.prank));
+  const dateStr=fmtDate(shown.d);
+  const tagStr=shown.birthday?"🎂":isBonus?"bónusz":(preview?"próba":"szerencsesüti");
+
+  slip.classList.toggle("torn-right", isMeaningOfLife(raw));
+  const main=$("fMain");
+  if(isMeaningOfLife(raw)){
+    main.textContent="Az élet értelme /";
+  }else{
+    main.textContent=text;
+    if(cite){
+      const s=document.createElement("span");
+      s.className="cite";
+      s.textContent=cite;
+      main.append(s);
+    }
+  }
+  $("slipDate").textContent=dateStr;
+  $("slipTag").textContent=tagStr;
+  prepareImage();
+}
+function show(entry,animate){
+  shown=entry;
+  app.className=entry?"opened":"idle";
+  cookieBtn.setAttribute("aria-disabled",!!entry);
+  $("prompt").hidden=!!entry;
+  $("slipwrap").hidden=$("after").hidden=!entry;
+  $("backTodayBtn").hidden=!(entry&&(entry.bonus||entry.birthday||entry.prank));
+  document.querySelector(".after .count").hidden=Boolean(entry&&(entry.birthday||entry.prank));
+  for(const el of[$("slip"),$("after")]){
+    el.classList.remove("animate");
+    if(entry&&animate){void el.offsetWidth;el.classList.add("animate")}
+  }
+  renderChrome();renderSlip();tick();
+}
+const BONUS_TEXT = "Easter Egg :p";
+/* születésnapi süti: október 28-án a Befőttesüveg keresőjébe írt "Viktória" hozza elő (nem mentődik) */
+const BDAY_DATE = "10-28", BDAY_WORD = "viktoria", BDAY_TEXT = "Boldog születésnapot Vikiii!";
+let birthdayMode = false;
+const textFor = e => e.birthday ? BDAY_TEXT : e.prank ? PRANK_TEXT : e.bonus ? BONUS_TEXT : FORTUNES[e.i];
+function prepareBirthday(){
+  preview=false;queuedPreview=null;bonusMode=false;birthdayMode=true;
+  prankTest=null;syncPrankTheme();
+  showIdle("Egy különleges süti vár rád 🎂","Koppints a sütire");
+}
+const BONUS_KEY = "szerencsesuti.bonusUsed.v1";
+let bonusMode = false;
+function hasBonusUsed() {
+  if (state.history.some(e => e.bonus)) return true;
+  try { return localStorage.getItem(BONUS_KEY) !== null; } catch (e) { return false; }
+}
+function markBonusUsed() {
+  try { localStorage.setItem(BONUS_KEY, "pending"); } catch (e) {}
+}
+// összeillesztve, de még nem feltörve
+function bonusPending() {
+  if (state.history.some(e => e.bonus)) return false;
+  try { const v = localStorage.getItem(BONUS_KEY); return v !== null && v !== "done"; } catch (e) { return false; }
+}
+function resetHalves(){
+  for(const el of document.querySelectorAll(".half")){
+    el.classList.remove("dragging","returning");
+    el.style.transform="";
+    el.style.setProperty("--dx","0px");
+    el.style.setProperty("--dy","0px");
+    el.style.setProperty("--rot","0deg");
+  }
+}
+// feltöretlen süti a képernyőn, a megadott felirattal
+function showIdle(title,sub="Koppints a sütire a feltöréshez"){
+  shown=null;
+  resetHalves();
+  app.className="idle";
+  cookieBtn.setAttribute("aria-disabled","false");
+  $("prompt").hidden=false;
+  $("prompt").innerHTML=`<strong>${title}</strong><span>${sub}</span>`;
+  $("slipwrap").hidden=$("after").hidden=true;
+  renderChrome();
+}
+function showToday(){
+  preview=false;queuedPreview=null;bonusMode=false;birthdayMode=false;
+  prankTest=null;syncPrankTheme();
+  const locked=lockedEntry();
+  if(bonusPending()){bonusMode=true;showIdle("Egy bónusz süti összeállt")}
+  else if(locked)show(locked,false);
+  else showIdle("Törd fel a mai sütidet","Koppints a sütire");
+}
+
+/* ========== CRACK ========== */
+function crack(){
+  if(busy||shown)return;
+  busy=true;unlockAudio();
+  app.classList.add("tap");
+  setTimeout(()=>{
+    let entry;
+    if(birthdayMode){
+      birthdayMode=false;
+      entry={d:dateKey(),i:-1,birthday:true};
+    }else if(bonusMode){
+      bonusMode=false;
+      const today=dateKey();
+      entry=state.history.find(e=>e.bonus&&e.d===today);
+      if(!entry){
+        entry={d:today,i:-1,f:false,bonus:true};
+        state.history.push(entry);
+        save();
+        try{localStorage.setItem(BONUS_KEY,"done")}catch(e){}
+      }
+    }else if(preview){
+      const idx=queuedPreview!==null?queuedPreview:Math.floor(Math.random()*FORTUNES.length);
+      queuedPreview=null;
+      entry={d:dateKey(),i:idx};
+    }else if(prankTest==="pending"||(prankDue()&&prefs.seasons&&getSeasonOverride()==="auto")){
+      crackPrank();return;
+    }else{
+      entry=lockedEntry();
+      if(!entry){entry=fortuneFor(dateKey());state.history.push(entry);save()}
+    }
+    show(entry,true);
+    if(entry.birthday)unlockMilestone("birthday");
+    else if(entry.bonus)unlockMilestone("bonus");
+    else if(!preview)unlockMilestone("firstcookie");
+    if(!preview&&!entry.birthday)crackMiles();
+    crunch();burst();
+    buzz([18,30,35]);
+    app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
+    busy=false;
+  },130);
+}
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!document.body.animate)return;
+  const colors=(SEASON_META[activeSeason]||SEASON_META.none).palette;
+  for(let i=0;i<34;i++){
+    const c=document.createElement("i"),s=3+Math.random()*7;
+    c.className="crumb";c.style.cssText=`width:${s}px;height:${s*.75}px;--c:${colors[i%4]}`;
+    $("crumbs").appendChild(c);
+    const a=Math.random()*Math.PI*2,v=40+Math.random()*130,x=Math.cos(a)*v,y=Math.sin(a)*v*.7-30,r=Math.random()*720-360;
+    c.animate([
+      {transform:"translate(0,0)",opacity:1},
+      {transform:`translate(${x}px,${y}px) rotate(${r/2}deg)`,opacity:1,offset:.45},
+      {transform:`translate(${x*1.25}px,${y+150+Math.random()*80}px) rotate(${r}deg)`,opacity:0}
+    ],{duration:750+Math.random()*550,easing:"cubic-bezier(.2,.6,.5,1)",fill:"forwards"}).onfinish=()=>c.remove();
+  }
+}
+
+function crackPrank(){
+  const entry={d:dateKey(),i:-1,f:false,prank:true};
+  if(prankTest)prankTest="done"; // a próba nem mentődik
+  else{state.history.push(entry);save();unlockMilestone("firstcookie");crackMiles()}
+  crunch();
+  buzz([18,30,35,60,80]);
+  const reveal=()=>{applySeasonTheme();show(entry,true);busy=false};
+  if(!prefs.fx||matchMedia("(prefers-reduced-motion:reduce)").matches)reveal();
+  else transition("aprilfools",reveal);
+}
+
+/* ========== PROCEDURAL CRUNCH ========== */
+let ac=null;
+function unlockAudio(){
+  if(state.muted)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){ac=null}
+}
+function crunch(){
+  if(state.muted||!ac)return;
+  const rate=ac.sampleRate,buf=ac.createBuffer(1,rate*.36|0,rate),out=buf.getChannelData(0);
+  const grain=(at,dur,amp)=>{const s=at*rate|0,n=dur*rate|0;for(let i=0;i<n&&s+i<out.length;i++)out[s+i]+=(Math.random()*2-1)*amp*Math.pow(1-i/n,3)};
+  grain(0,.035,1);grain(.012,.02,.8);
+  for(let i=0;i<38;i++){const at=.015+Math.pow(Math.random(),1.7)*.3;grain(at,.002+Math.random()*.012,(.25+Math.random()*.6)*(1-at/.36))}
+  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),peak=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=buf;hp.type="highpass";hp.frequency.value=900;
+  peak.type="peaking";peak.frequency.value=3200;peak.gain.value=7;g.gain.value=.55;
+  src.connect(hp).connect(peak).connect(g).connect(ac.destination);src.start();
+  const o=ac.createOscillator(),og=ac.createGain(),now=ac.currentTime;
+  o.frequency.setValueAtTime(190,now);o.frequency.exponentialRampToValueAtTime(55,now+.09);
+  og.gain.setValueAtTime(.35,now);og.gain.exponentialRampToValueAtTime(.001,now+.11);
+  o.connect(og).connect(ac.destination);o.start(now);o.stop(now+.12);
+}
+
+/* ========== ÖSSZEILLESZTÉS HANGJA ========== */
+const FUSE_SOUND="fuse.mp3", START=0.5; // másodperc
+const fuseAudio=new Audio(FUSE_SOUND);
+fuseAudio.preload="auto"; // előre letölti, hogy ne késsen
+function fuseSound(){
+  if(state.muted)return;
+  fuseAudio.currentTime=START;
+  fuseAudio.play().catch(darkPulse);
+}
+function darkPulse(){
+  if(state.muted||!ac)return;
+  const now=ac.currentTime;
+  const tone=(type,from,to,at,dur,vol,rise)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=now+at;
+    o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);
+  };
+  // mély, nyomasztó morajlás
+  tone("sawtooth",55,38,0,2.2,.1,.9);tone("sine",82,41,0,2.2,.3,.6);
+  // gyorsuló majd megálló szívverés
+  for(const at of [.15,.38,.9,1.1,1.55,1.7]){tone("sine",95,40,at,.18,.6,.01)}
+}
+
+/* ========== COUNTDOWN ========== */
+let seenDay=dateKey(),watched=0,lastTick=0;
+function tick(){
+  const today=dateKey(),now=Date.now();
+  // csak akkor számít, ha legalább 10 másodpercig folyamatosan látszott a visszaszámláló
+  if(today!==seenDay&&watched>=20)unlockMilestone("patience");
+  watched=shown&&!preview&&!document.hidden&&!app.inert&&now-lastTick<2000?watched+1:0;
+  lastTick=now;
+  if(today!==seenDay){seenDay=today;changeSeason();if(!preview){showToday();return}renderChrome()}
+  if(!shown)return;
+  const lock=lockedEntry(),[y,m,d]=(lock?lock.d:today).split("-").map(Number);
+  const s=Math.max(0,Math.ceil((new Date(y,m-1,d+1)-new Date())/1000));
+  $("countdown").textContent=`${pad(s/3600|0)}:${pad((s/60|0)%60)}:${pad(s%60)}`;
+}
+
+/* ========== SHARE IMAGE (1080×1920) ========== */
+function wrap(x,str,max){
+  const lines=[];let line="";
+  for(const w of str.split(" ")){const test=line?line+" "+w:w;if(x.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}
+  lines.push(line);return lines;
+}
+function drawCookie(x,cx,cy,scale){
+  x.save();x.translate(cx,cy);x.scale(scale,scale);x.translate(-160,-122);
+  const g=x.createRadialGradient(140,85,10,160,120,170);
+  g.addColorStop(0,"#ffe9ae");g.addColorStop(.45,"#efc168");g.addColorStop(1,"#b5712e");
+  x.fillStyle=g;x.fill(new Path2D($("pShell").getAttribute("d")));
+  x.fillStyle="rgba(141,79,29,.45)";
+  x.fill(new Path2D($("pFlapL").getAttribute("d")));x.fill(new Path2D($("pFlapR").getAttribute("d")));
+  x.restore();
+}
+function grainRng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+/* ========== ÉVSZAKOS DÍSZEK A MEGOSZTÁSI KÉPHEZ ========== */
+function oval(x,cx,cy,rx,ry,col){x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fill()}
+function santaHat(x){
+  x.save();x.translate(590,312);x.rotate(.2);
+  x.fillStyle="#c9302c";x.beginPath();x.moveTo(-105,0);x.bezierCurveTo(-75,-150,40,-205,150,-85);x.quadraticCurveTo(80,-105,105,0);x.closePath();x.fill();
+  x.fillStyle="#fff";x.beginPath();x.roundRect(-122,-22,244,52,26);x.fill();
+  oval(x,152,-80,30,30,"#fff");x.restore();
+}
+function poly(x,col,pts){x.fillStyle=col;x.beginPath();pts.forEach(p=>x.lineTo(p[0],p[1]));x.closePath();x.fill()}
+/* 3D ajándék: (px,py) az előlap bal alsó sarka, dir: merre látszik az oldallap */
+function gift(x,px,py,w,h,col,band,dir){
+  const d=22*dir,u=-18,r=px+w,t=py-h,sx=dir>0?r:px,m=px+w/2;
+  x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=18;x.shadowOffsetY=10;
+  x.fillStyle=col;x.fillRect(px,t,w,h);x.restore();
+  poly(x,col,[[sx,py],[sx+d,py+u],[sx+d,t+u],[sx,t]]);
+  poly(x,"rgba(0,0,0,.35)",[[sx,py],[sx+d,py+u],[sx+d,t+u],[sx,t]]);
+  poly(x,col,[[px,t],[r,t],[r+d,t+u],[px+d,t+u]]);
+  poly(x,"rgba(255,255,255,.25)",[[px,t],[r,t],[r+d,t+u],[px+d,t+u]]);
+  x.fillStyle=band;x.fillRect(m-7,t,14,h);
+  poly(x,band,[[m-7,t],[m+7,t],[m+7+d,t+u],[m-7+d,t+u]]);
+  x.strokeStyle=band;x.lineWidth=7;
+  for(const k of [-1,1]){x.beginPath();x.ellipse(m+d/2+k*13,t+u/2-8,14,8,k*.4,0,Math.PI*2);x.stroke()}
+}
+function giftPile(x,left){
+  const R="#b8322c",G="#2f6b4a",Y="#f0cb69",W="#f5e7d2",B="#35507e";
+  // hátulról előre rajzolva: [eltolás, alj, szélesség, magasság, szín, szalag]
+  const pile=[[12,1150,72,95,G,Y],[78,1165,62,80,B,W],[46,1070,66,66,R,W],[4,1270,86,108,R,Y],[88,1278,58,70,W,R]];
+  for(const [o,y,w,h,col,band] of pile)gift(x,left?o+4:1076-o-w,y,w,h,col,band,left?1:-1);
+}
+function pumpkin(x){
+  x.fillStyle="#5d7d32";x.fillRect(-8,-70,16,30);
+  oval(x,-28,0,44,52,"#d9661a");oval(x,28,0,44,52,"#d9661a");oval(x,0,0,40,56,"#f28c28");
+  x.fillStyle="#2d1924";x.beginPath();
+  for(const d of [-1,1]){x.moveTo(d*38,-4);x.lineTo(d*22,-28);x.lineTo(d*10,-4)}
+  x.moveTo(-38,14);x.quadraticCurveTo(0,54,38,14);x.quadraticCurveTo(0,30,-38,14);x.fill();
+}
+function egg(x,col,stripe){
+  x.save();x.beginPath();x.moveTo(0,-75);x.bezierCurveTo(38,-75,60,-10,60,20);x.bezierCurveTo(60,95,-60,95,-60,20);x.bezierCurveTo(-60,-10,-38,-75,0,-75);
+  x.fillStyle=col;x.fill();x.clip();
+  x.strokeStyle=stripe;x.lineWidth=11;
+  for(const y of [-15,35]){x.beginPath();for(let i=0;i<=8;i++)x.lineTo(-64+i*16,y+(i%2?-12:12));x.stroke()}
+  x.restore();
+}
+function rainbow(x){
+  x.save();x.lineWidth=15;x.globalAlpha=.92;
+  ["#e0483f","#f28c28","#f5d142","#56b84a","#3f8fd6","#7d5bbe"].forEach((col,i)=>{
+    x.strokeStyle=col;x.beginPath();x.ellipse(540,1160,458-i*14,470-i*14,0,Math.PI,Math.PI*2);x.stroke();
+  });
+  x.restore();
+}
+function potOfGold(x){
+  const coin=(cx,cy)=>{oval(x,cx,cy,19,14,"#b8860b");oval(x,cx,cy-3,18,13,"#f7d354");oval(x,cx,cy-3,10,7,"#e3b23c")};
+  oval(x,-38,62,14,14,"#17171b");oval(x,38,62,14,14,"#17171b");
+  oval(x,0,14,68,54,"#26262d");oval(x,-30,6,13,24,"rgba(255,255,255,.12)");
+  oval(x,0,-30,66,17,"#3a3a43");oval(x,0,-30,54,11,"#121215");
+  for(const [cx,cy] of [[-34,-34],[0,-36],[33,-34],[-18,-48],[17,-49],[0,-62]])coin(cx,cy);
+}
+/* lyukas zászló a cetli alatt: három egyforma sáv, a lyuk a fehér közepén */
+function holeFlag(x,slipBottom){
+  const W=560,L=(1080-W)/2,top=slipBottom+60,band=Math.min(115,(1680-top)/3);
+  const edge=(k,y)=>[L+W*k,y+Math.sin(k*Math.PI*2)*16];
+  x.save();
+  x.beginPath();x.rect(0,0,1080,1920);x.arc(540,top+band*1.5,band*.72,0,Math.PI*2);x.clip("evenodd");
+  x.globalAlpha=.8;
+  ["#cd2a3e","#f7f4ee","#436f4d"].forEach((col,n)=>{
+    const pts=[];
+    for(let i=0;i<=24;i++)pts.push(edge(i/24,top+band*n));
+    for(let i=24;i>=0;i--)pts.push(edge(i/24,top+band*(n+1)));
+    poly(x,col,pts);
+  });
+  x.restore();
+}
+function jesterHat(x){
+  x.save();x.translate(540,292);
+  const horn=(col,tx,ty,cx,cy)=>{x.fillStyle=col;x.beginPath();x.moveTo(-95,30);x.quadraticCurveTo(cx,cy,tx,ty);x.quadraticCurveTo(cx*.4,cy+60,95,30);x.closePath();x.fill();dot(x,tx,ty,24,24,"#ffd23f")};
+  horn("#4fd1c5",-200,-30,-150,-130);horn("#ff5d73",200,-30,150,-130);horn("#a66bff",0,-165,-60,-90);
+  x.fillStyle="#ffd23f";x.beginPath();x.roundRect(-112,8,224,46,23);x.fill();x.restore();
+}
+function motifDecor(x,season){
+  const pal=SEASON_META[season].palette;
+  // [eltolás a széltől, magasság, méret, forgatás]
+  const spots=[[88,1290,40,-.2],[190,1390,30,.3],[75,1450,26,.1],[200,1530,36,-.3],[96,1610,30,.2],[130,900,26,.3],[100,640,32,-.25],[180,780,22,.15]];
+  for(const side of [0,1])spots.forEach(([o,y,size,rot],n)=>{
+    x.save();x.translate(side?1080-o:o,y+side*26);x.rotate(side?-rot:rot);
+    MOTIF[season](x,size,n+side,pal[(n+side)%pal.length]);x.restore();
+  });
+}
+function sideDecor(x,season){
+  if(MOTIF[season]){motifDecor(x,season);return}
+
+  if(season==="christmas"){giftPile(x,true);giftPile(x,false);return}
+  if(season==="stpatrick"){
+    for(const px of [96,984]){
+      oval(x,px,1228,88,18,"rgba(0,0,0,.4)");
+      x.save();x.translate(px,1150);x.scale(1.2,1.2);potOfGold(x);x.restore();
+    }
+    return;
+  }
+  for(const [px,rot,alt] of [[92,-.1,0],[988,.1,1]]){
+    oval(x,px,1215,80,20,"rgba(0,0,0,.4)");
+    x.save();x.translate(px,1110);x.rotate(rot);
+    x.scale(season==="easter"?1.4:1.22,season==="easter"?1.4:1.5);
+    if(season==="halloween")pumpkin(x);
+    else egg(x,alt?"#f7c6d9":"#a9d8c4",alt?"#8d6bb0":"#f0cb69");
+    x.restore();
+  }
+}
+
+
+/* ========== A MEGOSZTÁSI KÉP ÖSSZERAKÁSA ========== */
+let earthImg; // egyszer rajzoljuk meg
+function drawImage(e){
+  const c=document.createElement("canvas");c.width=1080;c.height=1920;
+  const x=c.getContext("2d"),serif='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif';
+  const ov=getSeasonOverride();
+  const [yy,mm,dd]=e.d.split("-").map(Number);
+  const season=e.prank?"aprilfools":ov!=="auto"&&SEASON_META[ov]?ov:prefs.seasons?detectSeason(new Date(yy,mm-1,dd)):"none";
+  const theme=SEASON_META[season];
+  const decor=["christmas","halloween","easter","stpatrick"].includes(season)||Boolean(MOTIF[season]);
+  x.fillStyle=theme.bg;x.fillRect(0,0,1080,1920);
+  const g=x.createRadialGradient(540,850,50,540,850,950);
+  g.addColorStop(0,`rgba(${theme.glow},.55)`);g.addColorStop(1,`rgba(${theme.glow},0)`);
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  const r=grainRng(hash(e.d));
+  for(let i=0;i<14000;i++){x.fillStyle=r()<.5?"rgba(255,240,210,.05)":"rgba(0,0,0,.12)";x.fillRect(r()*1080,r()*1920,2,2)}
+  drawCookie(x,540,430,1.7);
+  if(season==="mensday"){ // bajusz a sütire
+    x.save();x.translate(540,430);x.scale(1.7,1.7);x.translate(-160,-122);
+    x.fillStyle="#3b2416";x.fill(new Path2D($("pStache").getAttribute("d")));x.restore();
+  }
+  if(season==="christmas")santaHat(x);
+  if(season==="aprilfools")jesterHat(x);
+  if(season==="mensday"){x.save();x.translate(540,560);MOTIF.mensday(x,48,0,"#5d8fd6");x.restore()}
+  if(season==="stpatrick")rainbow(x); // a cetli elé rajzolva, hogy az takarja
+  x.save();
+  const raw=textFor(e);
+  const torn=isMeaningOfLife(raw);
+  const {text,cite}=torn?{text:"Az élet értelme /",cite:""}:formatFortune(raw);
+  x.textAlign=torn?"left":"center";x.textBaseline="middle";
+  x.font=(e.prank?"130px ":"46px ")+serif;const lines=wrap(x,text,torn?430:740);
+  const citeExtra=cite?48:0;
+  const h=lines.length*68+215+citeExtra,top=1090-h/2;
+  if(season==="forradalom")holeFlag(x,1090+h/2);
+  if(season==="earthday"){ // kis Föld a cetli alatt középen
+    const R=125,cy=1090+h/2*.78+R+60;
+    const halo=x.createRadialGradient(540,cy,R*.95,540,cy,R*1.3);
+    halo.addColorStop(0,"rgba(140,210,255,.55)");halo.addColorStop(1,"rgba(140,210,255,0)");
+    x.save();oval(x,540,cy,R*1.3,R*1.3,halo);
+    earthImg=earthImg||globePainter()(150);
+    x.drawImage(earthImg,540-R,cy-R,R*2,R*2);x.restore();
+  }
+  x.save();x.translate(540,1090);x.rotate(-.014);if(decor)x.scale(.78,.78);x.translate(-540,-1090);
+  x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=40;x.shadowOffsetY=22;
+  x.fillStyle=theme.paper;
+  if(torn){
+    const topX=540;
+    const botX=420;
+    x.beginPath();
+    x.moveTo(80,top);
+    x.lineTo(topX,top);
+    x.lineTo(botX,top+h);
+    x.lineTo(80,top+h);
+    x.closePath();
+    x.fill();x.shadowColor="transparent";
+
+    x.save();
+    x.strokeStyle="rgba(58,37,32,.28)";
+    x.lineWidth=3;
+    x.beginPath();x.moveTo(topX,top);x.lineTo(botX,top+h);x.stroke();
+    x.restore();
+
+    x.strokeStyle="#a5322c";x.lineWidth=4;
+    x.beginPath();
+    x.moveTo(topX-24,top+28);
+    x.lineTo(108,top+28);
+    x.lineTo(108,top+h-28);
+    x.lineTo(botX-18,top+h-28);
+    x.stroke();
+
+    let y=top+100;
+    x.fillStyle=theme.ink;lines.forEach(l=>{x.fillText(l,150,y);y+=68});
+    x.fillStyle="rgba(58,37,32,.65)";x.font="28px "+serif;x.fillText(fmtDate(e.d,{year:"numeric",month:"long",day:"numeric"}),150,y+27);
+  }else{
+    const frameColor=e.bonus?"#c89838":theme.frame;
+    x.fillRect(80,top,920,h);x.shadowColor="transparent";
+    x.strokeStyle=frameColor;x.lineWidth=4;x.strokeRect(108,top+28,864,h-56);
+    x.lineWidth=1.5;x.strokeRect(120,top+40,840,h-80);
+    let y=e.prank?1090:top+100;
+    x.fillStyle=theme.ink;lines.forEach(l=>{x.fillText(l,540,y);y+=68});
+    if(cite){
+      x.fillStyle="rgba(58,37,32,.62)";x.font="italic 30px "+serif;
+      x.fillText(cite,540,y+4);
+      y+=48;
+    }
+    const metaLabel=e.bonus
+      ?`${fmtDate(e.d,{year:"numeric",month:"long",day:"numeric"})}  ·  bónusz`
+      :fmtDate(e.d,{year:"numeric",month:"long",day:"numeric"});
+    if(!e.prank){x.fillStyle="rgba(58,37,32,.65)";x.font="28px "+serif;x.fillText(metaLabel,540,y+27)}
+  }
+  x.restore();
+  x.restore();
+  if(decor)sideDecor(x,season);
+  x.textAlign="center";
+  x.fillStyle=theme.gold;x.font="40px "+serif;x.fillText("S Z E R E N C S E S Ü T I",540,1740);
+  return c;
+}
+function prepareImage(){
+  const id=++renderId;shareBlob=null;
+  drawImage(shown).toBlob(b=>{if(id===renderId)shareBlob=b},"image/png");
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function shareBlobFile(blob,dateStr){
+  if(!blob)return;
+  const name=`szerencsesuti-${dateStr}.png`;
+  try{
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Szerencsesüti"}).catch(e=>{if(e.name!=="AbortError")download(blob,name)});
+      return;
+    }
+  }catch(e){}
+  download(blob,name);
+}
+function share(){
+  if(!shareBlob||!shown)return;
+  shareBlobFile(shareBlob,shown.d);
+}
+
+/* ========== THE JAR (IMAGE GALLERY) ========== */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0112 7a4.300 4.300 0 017.500 2.800C19.500 15.400 12 20 12 20z"/></svg>';
+const jarCache=new Map();
+let lightboxItem=null;
+
+function ensureCardMedia(e,cb){
+  const key=`${e.d}:${e.bonus?"bonus":e.prank?"prank":e.i}`;
+  const cached=jarCache.get(key);
+  if(cached){cb(cached);return;}
+  // a listába elég egy kis JPEG, a teljes kép csak megnyitáskor készül el
+  const small=document.createElement("canvas");small.width=360;small.height=640;
+  small.getContext("2d").drawImage(drawImage(e),0,0,360,640);
+  small.toBlob(blob=>{
+    if(!blob)return;
+    const obj={blob,url:URL.createObjectURL(blob)};
+    jarCache.set(key,obj);
+    cb(obj);
+  },"image/jpeg",.82);
+}
+// csak a képernyőhöz közeli kártyák képe készül el
+const lazyCards="IntersectionObserver" in window?new IntersectionObserver(list=>{
+  for(const x of list)if(x.isIntersecting){lazyCards.unobserve(x.target);x.target.load()}
+},{rootMargin:"300px"}):null;
+
+function openLightbox(e){
+  if(dayNum(dateKey())-dayNum(e.d)>=30)unlockMilestone("nostalgia");
+  drawImage(e).toBlob(blob=>{
+    if(!blob)return;
+    closeLightbox();
+    lightboxItem={e,media:{blob,url:URL.createObjectURL(blob)}};
+    $("lightboxImg").src=lightboxItem.media.url;
+    $("lightboxBg").hidden=false;
+  },"image/png");
+}
+function closeLightbox(){
+  $("lightboxBg").hidden=true;
+  if(lightboxItem)URL.revokeObjectURL(lightboxItem.media.url);
+  lightboxItem=null;
+}
+
+function renderList(){
+  // kis- és nagybetű, ékezet nem számít; több szónál mindegyiknek szerepelnie kell
+  const plain=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const words=plain($("jarSearch").value).split(/\s+/).filter(Boolean);
+  const items=state.history.filter(e=>{
+    if(favOnly&&!e.f)return false;
+    const text=plain(textFor(e));
+    return words.every(w=>text.includes(w));
+  }).sort((a,b)=>b.d.localeCompare(a.d));
+  $("tabAll").setAttribute("aria-pressed",!favOnly);$("tabFav").setAttribute("aria-pressed",favOnly);
+  if(plain($("jarSearch").value).trim()===BDAY_WORD&&dateKey().endsWith(BDAY_DATE)){
+    const li=document.createElement("li"),b=document.createElement("button");
+    li.className="card";b.type="button";b.className="open-card";
+    b.innerHTML='<span style="font-size:3rem;display:block">🎂</span>Egy különleges süti';
+    b.onclick=()=>{if(busy)return;setDrawer(false);prepareBirthday()};
+    li.append(b);$("list").replaceChildren(li);return;
+  }
+  if(!items.length){
+    const p=document.createElement("li");p.className="empty";
+    p.textContent=words.length?"Nincs találat.":favOnly?"Még nincs kedvenced.":"Még üres az üveg. Törd fel az első sütidet!";
+    $("list").replaceChildren(p);return;
+  }
+  lazyCards?.disconnect();
+  const note=document.createElement("li");note.className="jar-note";
+  note.textContent="Itt kisebb felbontású előnézetek vannak. Megnyitva és elmentve a kép teljes felbontású.";
+  $("list").replaceChildren(...items.map(e=>{
+    const li=document.createElement("li");
+    li.className="card";
+
+    const openBtn=document.createElement("button");
+    openBtn.className="open-card";
+    openBtn.type="button";
+    openBtn.setAttribute("aria-label","Megnyitás "+fmtDate(e.d));
+
+    const img=document.createElement("img");
+    img.alt=fmtDate(e.d)+" szerencsesüti";
+    openBtn.append(img);
+
+    const dateBadge=document.createElement("span");
+    dateBadge.className="card-date";
+    dateBadge.textContent=fmtDate(e.d);
+
+    const h=document.createElement("button");
+    h.className="heart";
+    h.type="button";
+    h.innerHTML=HEART;
+    h.setAttribute("aria-label","Kedvenc "+fmtDate(e.d));
+    h.setAttribute("aria-pressed",!!e.f);
+    h.onclick=ev=>{
+      ev.stopPropagation();
+      e.f=!e.f;
+      save();
+      if(e.f){unlockMilestone("favorite");progressMiles()}
+      else unlockMilestone("cleanup");
+      h.setAttribute("aria-pressed",e.f);
+      if(favOnly)renderList();
+    };
+
+    img.style.aspectRatio="9/16";img.style.width="100%";
+    openBtn.onclick=()=>openLightbox(e);
+    openBtn.load=()=>ensureCardMedia(e,media=>{img.src=media.url});
+    if(lazyCards)lazyCards.observe(openBtn);else openBtn.load();
+
+    li.append(openBtn,dateBadge,h);
+    return li;
+  }));
+  $("list").prepend(note);
+}
+
+function setDrawer(open){
+  $("sheet").classList.toggle("open",open);
+  app.inert=open;
+  if(!open)$("jarSearch").value="";
+  if(open){renderList();setTimeout(()=>$("closeBtn").focus({preventScroll:true}),60)}
+  else $("jarBtn").focus({preventScroll:true});
+}
+let dragY=null;
+$("dhead").addEventListener("pointerdown",e=>{if(!e.target.closest("button"))dragY=e.clientY});
+addEventListener("pointerup",e=>{if(dragY!==null&&e.clientY-dragY>60)setDrawer(false);dragY=null});
+addEventListener("pointercancel",()=>dragY=null);
+
+/* ========== DRAGGABLE SPLIT HALVES + FUSING ========== */
+(function setupHalfDrag(){
+  const drags=new Map();
+  const cookieSvg=$("cookie");
+  function getSvgScale(){
+    const r=cookieSvg?.getBoundingClientRect();
+    if(!r||!r.width)return 1;
+    return 320/r.width;
+  }
+  function getOffset(el){
+    return {
+      dx:parseFloat(el.style.getPropertyValue("--dx"))||0,
+      dy:parseFloat(el.style.getPropertyValue("--dy"))||0,
+      rot:parseFloat(el.style.getPropertyValue("--rot"))||0
+    };
+  }
+  function bringToFront(half){
+    if(!cookieSvg||!half.parentNode)return;
+    cookieSvg.appendChild(half);
+    for(const el of cookieSvg.querySelectorAll(".half"))el.classList.remove("active-top");
+    half.classList.add("active-top");
+  }
+  document.addEventListener("pointerdown",e=>{
+    if(!app.classList.contains("opened"))return;
+    const half=e.target.closest?.(".half");
+    if(!half)return;
+    for(const d of drags.values()){
+      if(d.el===half)return;
+    }
+    unlockAudio();
+    bringToFront(half);
+    const cur=getOffset(half);
+    half.classList.remove("returning");
+    half.classList.add("dragging");
+    drags.set(e.pointerId,{
+      el:half,
+      startX:e.clientX,
+      startY:e.clientY,
+      baseDx:cur.dx,
+      baseDy:cur.dy,
+      scale:getSvgScale()
+    });
+  });
+  document.addEventListener("pointermove",e=>{
+    const d=drags.get(e.pointerId);
+    if(!d)return;
+    const dx=d.baseDx+(e.clientX-d.startX)*d.scale;
+    const dy=d.baseDy+(e.clientY-d.startY)*d.scale;
+    const rot=dx*0.22;
+    d.el.style.setProperty("--dx",dx.toFixed(1)+"px");
+    d.el.style.setProperty("--dy",dy.toFixed(1)+"px");
+    d.el.style.setProperty("--rot",rot.toFixed(1)+"deg");
+    const [bx,by,br]=d.el.classList.contains("halfL")?[-34,8,-19]:[34,14,22];
+    d.el.style.transform=`translate(${(bx+dx).toFixed(1)}px,${(by+dy).toFixed(1)}px) rotate(${(br+rot).toFixed(1)}deg)`;
+  });
+  function checkFuseAndTrigger(){
+    if(bonusMode || hasBonusUsed() || !shown || shown.bonus || shown.birthday || shown.prank || busy)return;
+    const halfL=cookieSvg?.querySelector(".halfL");
+    const halfR=cookieSvg?.querySelector(".halfR");
+    if(!halfL||!halfR)return;
+    const rL=halfL.getBoundingClientRect();
+    const rR=halfR.getBoundingClientRect();
+    const cL=rL.left+rL.width/2;
+    const cR=rR.left+rR.width/2;
+    const dist=Math.hypot(cR-cL,(rR.top+rR.height/2)-(rL.top+rL.height/2));
+    if(dist>cookieSvg.getBoundingClientRect().width*0.11)return;
+
+    markBonusUsed();
+    bonusMode=true;
+    drags.clear();
+    const stage=document.querySelector(".stage");
+    resetHalves();
+    app.className="idle";
+    stage?.classList.add("fusing");
+    burst();
+    crunch();
+    fuseSound();
+    buzz([20,40,25,60,40]);
+    setTimeout(()=>{
+      stage?.classList.remove("fusing");
+      showIdle("Egy bónusz süti összeállt");
+    },960);
+  }
+  function release(e){
+    const d=drags.get(e.pointerId);
+    if(!d)return;
+    drags.delete(e.pointerId);
+    const el=d.el;
+    el.classList.remove("dragging");
+    el.classList.add("returning");
+    el.style.transform="";
+    el.style.setProperty("--dx","0px");
+    el.style.setProperty("--dy","0px");
+    el.style.setProperty("--rot","0deg");
+    checkFuseAndTrigger();
+    setTimeout(()=>{
+      if(![...drags.values()].some(x=>x.el===el))el.classList.remove("returning");
+    },650);
+  }
+  document.addEventListener("pointerup",release);
+  document.addEventListener("pointercancel",release);
+})();
+
+/* ========== WIRING ========== */
+let extraTaps=0;
+cookieBtn.onclick=()=>{
+  if(shown&&!busy&&!preview&&++extraTaps>=5)unlockMilestone("greedy");
+  crack();
+};
+cookieBtn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();crack()}};
+// húzás közben az oldal ne görögjön el (iPhone)
+cookieBtn.addEventListener("touchmove",e=>{if(app.classList.contains("opened"))e.preventDefault()},{passive:false});
+$("shareBtn").onclick=()=>{share();unlockMilestone("sharer")};
+$("backTodayBtn").onclick=()=>{if(!busy)showToday()};
+$("jarBtn").onclick=()=>setDrawer(true);
+$("closeBtn").onclick=$("scrim").onclick=()=>setDrawer(false);
+$("lightboxClose").onclick=closeLightbox;
+$("lightboxBg").onclick=e=>{if(e.target===$("lightboxBg"))closeLightbox()};
+$("lightboxShare").onclick=()=>{if(lightboxItem){shareBlobFile(lightboxItem.media.blob,lightboxItem.e.d);unlockMilestone("sharer")}};
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    $("setBg").hidden=true;
+    if(!$("lightboxBg").hidden)closeLightbox();
+    else if($("sheet").classList.contains("open"))setDrawer(false);
+  }
+});
+$("jarSearch").oninput=()=>{
+  // március 14.; a tizedesjel és a szóköz nem számít
+  if(dateKey().endsWith("-03-14")&&$("jarSearch").value.trim().replace(",",".")==="3.14")startPiFight();
+  renderList();
+};
+$("tabAll").onclick=()=>{favOnly=false;renderList()};
+$("tabFav").onclick=()=>{favOnly=true;renderList()};
+
+
+/* ========== FEJLESZTŐI PANEL (belépés és gombok) ========== */
+let muteTaps = 0, muteTimer = null;
+function openGate() {
+  const bg = $("gateBg"), inp = $("gateInput");
+  if (!bg || !inp) return;
+  inp.value = "";
+  bg.hidden = false;
+  setTimeout(() => inp.focus({ preventScroll: true }), 0);
+}
+function closeGate() {
+  const bg = $("gateBg"), inp = $("gateInput");
+  if (inp) inp.value = "";
+  if (bg) bg.hidden = true;
+}
+$("gateForm").onsubmit = e => {
+  e.preventDefault();
+  const val = $("gateInput").value;
+  closeGate();
+  if (val === "Viktoria") {
+    unlockMilestone("devpanel");
+    const btn = $("devToggle");
+    btn.hidden = false;
+    btn.style.opacity = "1";
+    $("devbar").hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+  }
+};
+const sendGate = () => $("gateForm").dispatchEvent(new Event("submit", { cancelable: true }));
+$("gateOk").onclick = sendGate;
+$("gateInput").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); sendGate(); } };
+$("gateBg").onclick = e => { if (e.target === $("gateBg")) closeGate(); };
+
+$("muteBtn").onclick = () => {
+  state.muted = !state.muted;
+  save();
+  renderChrome();
+  unlockAudio();
+  muteTaps++;
+  clearTimeout(muteTimer);
+  muteTimer = setTimeout(() => { muteTaps = 0; }, 1200);
+  if (muteTaps >= 5) {
+    muteTaps = 0;
+    openGate();
+  }
+};
+
+// iPhone-on az :active csak akkor látszik, ha van touchstart figyelő
+$("devbar").addEventListener("touchstart",()=>{},{passive:true});
+$("devClose").onclick=()=>$("devToggle").click();
+// csak elrejti a sávot, a kipróbált süti megmarad
+function hideDevbar(){$("devbar").hidden=true;$("devToggle").setAttribute("aria-expanded","false")}
+$("devShade").onclick=hideDevbar;
+$("devToggle").onclick=()=>{
+  const open=$("devbar").hidden;$("devbar").hidden=!open;$("devToggle").setAttribute("aria-expanded",open);
+  if(!open&&preview)showToday();
+};
+$("devOpen").onclick = () => {
+  if (busy) return;
+  const q = $("devText").value.trim().toLowerCase();
+  if (!q) return;
+  const idx = FORTUNES.findIndex(s => s.toLowerCase().includes(q));
+  if (idx === -1) return;
+  preview = true;
+  birthdayMode = false;
+  show({ d: dateKey(), i: idx, f: false }, false);
+};
+
+let pickerMode = "preview";
+function removeEntry(entry) {
+  // a bónusz elvétele után se ajánlja fel újra (azt a Fusing reset intézi)
+  if (entry.bonus) { try { localStorage.setItem(BONUS_KEY, "done"); } catch (e) {} }
+  state.history = state.history.filter(e => e !== entry);
+  save();
+  const key = `${entry.d}:${entry.bonus ? "bonus" : entry.prank ? "prank" : entry.i}`, media = jarCache.get(key);
+  if (media) { URL.revokeObjectURL(media.url); jarCache.delete(key); }
+  if (shown === entry) showToday(); else renderChrome();
+}
+function renderTakeRows(filter) {
+  const list = $("pickerList"), q = filter.trim().toLowerCase();
+  const rows = state.history
+    .filter(e => !q || `${textFor(e)} ${fmtDate(e.d)}`.toLowerCase().includes(q))
+    .sort((a, b) => b.d.localeCompare(a.d));
+  if (!rows.length) {
+    const li = document.createElement("li");
+    li.textContent = state.history.length ? "Nincs találat." : "Üres az üveg.";
+    li.style.cssText = "padding:14px;color:var(--muted);font-style:italic";
+    list.replaceChildren(li);
+    return;
+  }
+  list.replaceChildren(...rows.map(e => {
+    const li = document.createElement("li"), b = document.createElement("button"), date = document.createElement("small");
+    b.type = "button";
+    date.textContent = fmtDate(e.d);
+    b.append(date, formatFortune(textFor(e)).text);
+    b.onclick = () => {
+      if (busy) return;
+      if (!b.dataset.sure) { // első koppintás: rákérdez
+        b.dataset.sure = "1";
+        b.style.background = "var(--red)";
+        date.textContent = "Koppints újra a törléshez:";
+        return;
+      }
+      removeEntry(e);
+      renderTakeRows($("pickerSearch").value);
+    };
+    li.append(b);
+    return li;
+  }));
+}
+
+function renderPickerRows(filter = "") {
+  if (pickerMode === "take") { renderTakeRows(filter); return; }
+  const list = $("pickerList");
+  if (!list) return;
+  const q = filter.trim().toLowerCase();
+  const rows = FORTUNES
+    .map((txt, i) => ({ i, txt }))
+    .filter(x => !q || x.txt.toLowerCase().includes(q));
+
+  if (!rows.length) {
+    const li = document.createElement("li");
+    li.textContent = "Nincs találat.";
+    li.style.cssText = "padding:14px;color:var(--muted);font-style:italic";
+    list.replaceChildren(li);
+    return;
+  }
+
+  list.replaceChildren(...rows.map(({ i, txt }) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const num = document.createElement("small");
+    b.type = "button";
+    num.textContent = `#${i + 1}`;
+    b.append(num, formatFortune(txt).text);
+    b.onclick = () => {
+      if (pickerMode === "add") { addEntry(i); return; }
+      preview = true;
+      birthdayMode = false;
+      queuedPreview = i;
+      showIdle("Próba süti készen áll");
+      closePicker();
+    };
+    li.append(b);
+    return li;
+  }));
+}
+
+// a legutóbbi elmúlt nap, amin még nincs cetli (a mai sütit így nem zavarja)
+function freeDay() {
+  const d = new Date();
+  do d.setDate(d.getDate() - 1); while (state.history.some(e => !e.bonus && !e.prank && e.d === dateKey(d)));
+  return dateKey(d);
+}
+function addEntry(i) {
+  const d = $("pickerDate").value;
+  if (!d || d > dateKey() || busy) return; // jövőbeli nap lezárná a sütit
+  const old = state.history.find(e => !e.bonus && !e.prank && e.d === d);
+  if (old) removeEntry(old);
+  state.history.push({ d, i, f: false });
+  save();
+  progressMiles();
+  if (d === dateKey()) showToday(); else renderChrome();
+  closePicker();
+}
+function openPicker(filter = "", mode = "preview") {
+  pickerMode = mode;
+  $("pickerDateRow").hidden = mode !== "add";
+  if (mode === "add") { $("pickerDate").max = dateKey(); $("pickerDate").value = freeDay(); }
+  const bg = $("pickerBg");
+  if (!bg) return;
+  $("pickerSearch").value = filter;
+  renderPickerRows(filter);
+  bg.hidden = false;
+  $("pickerSearch").focus({ preventScroll: true });
+}
+
+function closePicker() {
+  const bg = $("pickerBg");
+  if (!bg) return;
+  bg.hidden = true;
+  if ($("pickerSearch")) $("pickerSearch").value = "";
+}
+
+$("devNext").onclick = () => {
+  if (busy) return;
+  unlockAudio();
+  hideDevbar();
+  openPicker($("devText") ? $("devText").value : "");
+};
+$("pickerSearch").oninput = e => renderPickerRows(e.target.value);
+$("pickerClose").onclick = closePicker;
+$("pickerBg").onclick = e => { if (e.target === $("pickerBg")) closePicker(); };
+$("devAdd").onclick=()=>{if(!busy){hideDevbar();openPicker("","add")}};
+/* a lista alján erősen tovább kell húzni, hogy előbújjon a rejtett gomb */
+(function(){
+  const box=document.querySelector(".miles"),zone=$("deepZone"),btn=$("deepBtn"),NEED=110;
+  let startY=null,wheel=0,timer=null,open=false;
+  const atEnd=()=>box.scrollTop+box.clientHeight>=box.scrollHeight-2;
+  const set=h=>{zone.style.height=h+"px"};
+  const reveal=()=>{open=true;btn.tabIndex=0;zone.style.height="110px";box.scrollTop=box.scrollHeight;buzz(30)};
+  const release=()=>{startY=null;wheel=0;if(!open)set(0)};
+  box.addEventListener("touchstart",()=>{startY=null},{passive:true});
+  box.addEventListener("touchmove",e=>{
+    if(open||!atEnd()&&startY===null)return;
+    const y=e.touches[0].clientY;
+    if(startY===null)startY=y;
+    const h=Math.max(0,(startY-y)*.3); // nehéz húzni
+    if(h>=NEED)reveal();else{set(h);box.scrollTop=box.scrollHeight}
+  },{passive:true});
+  box.addEventListener("touchend",release);
+  box.addEventListener("touchcancel",release);
+  box.addEventListener("wheel",e=>{
+    if(open||e.deltaY<=0||!atEnd())return;
+    wheel+=e.deltaY;clearTimeout(timer);timer=setTimeout(release,300);
+    if(wheel>=1500)reveal();else set(wheel*.05);
+  },{passive:true});
+  btn.onclick=()=>{unlockMilestone("deep");renderMiles()};
+  $("mileBtn").addEventListener("click",()=>{open=false;btn.tabIndex=-1;release()});
+})();
+$("mileBtn").onclick=()=>{renderMiles();$("mileBg").hidden=false};
+$("mileClose").onclick=()=>{$("mileBg").hidden=true};
+$("mileBg").onclick=e=>{if(e.target===$("mileBg"))$("mileBg").hidden=true};
+$("devMiles").onclick=()=>{try{localStorage.removeItem(MILE_KEY)}catch(e){}hideDevbar()};
+$("devTake").onclick=()=>{if(!busy){hideDevbar();openPicker("","take")}};
+$("devBday").onclick=()=>{if(!busy){hideDevbar();prepareBirthday()}};
+$("devPrank").onclick=()=>{
+  if(busy)return;
+  hideDevbar();
+  preview=false;queuedPreview=null;bonusMode=false;birthdayMode=false;prankTest="pending";
+  applySeasonTheme();
+  showIdle("Törd fel a mai sütidet","Koppints a sütire");
+};
+$("devVac").onclick=()=>{ // minden koppintás egy betűvel több, a végén kikapcsol
+  vacTest=vacTest===null?0:vacTest===VAC_WORDS.length-1?null:vacTest+1;
+  applySeasonTheme();
+};
+$("devBack").onclick=()=>{if(!busy)showToday()};
+$("devResetFuse").onclick=()=>{
+  if(busy)return;
+  bonusMode=false;
+  for(const e of state.history.filter(e=>e.bonus))removeEntry(e);
+  try{localStorage.removeItem(BONUS_KEY);}catch(e){}
+  if($("sheet").classList.contains("open"))renderList();
+  renderChrome();
+};
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+addEventListener("storage",e=>{if(e.key===KEY){load();if(!preview)show(lockedEntry(),false)}});
+
+
+/* ========== BEÁLLÍTÁSOK: MENTÉS ÉS VISSZATÖLTÉS ========== */
+const backupKeys=()=>[KEY,MILE_KEY,BONUS_KEY,MIDNIGHT_KEY,PREFS_KEY,"suti-nick","suti-best"]; // függvény: MIDNIGHT_KEY csak lejjebb jön létre
+const setMsg=t=>{$("setMsg").textContent=t};
+function refreshLook(){
+  applyBase();applySeasonTheme();
+  jarCache.clear();
+  if(shown)renderSlip();
+}
+function renderSettings(){
+  $("prefFx").checked=prefs.fx;$("prefVib").checked=prefs.vib;$("prefSeasons").checked=prefs.seasons;
+  $("swatches").replaceChildren(...Object.entries(BASE_COLORS).map(([id,c])=>{
+    const b=document.createElement("button");
+    b.type="button";b.textContent=c.name;b.style.background=c.bg||BASE_NONE.bg;
+    b.setAttribute("aria-pressed",prefs.color===id);
+    b.onclick=()=>{
+      prefs.color=id;savePrefs();colorMiles();refreshLook();renderSettings();
+      setMsg(activeSeason==="none"?"":"Az alap színe az ünnepi téma után fog látszani.");
+    };
+    return b;
+  }));
+}
+for(const [id,key] of [["prefFx","fx"],["prefVib","vib"],["prefSeasons","seasons"]]){
+  $(id).onchange=ev=>{
+    prefs[key]=ev.target.checked;savePrefs();
+    if(!prefs.fx&&!prefs.seasons)unlockMilestone("finnyas");
+    if(key==="vib")buzz(40); // bekapcsoláskor rövid visszajelzés (kikapcsolva a buzz nem rezeg)
+    // kikapcsoláskor a teszt panelen választott téma se maradjon fent
+    if(key==="seasons"&&!prefs.seasons){setSeasonOverride("auto");prankTest=null;setMsg("")}
+    refreshLook();
+  };
+}
+$("replayBtn").onclick=()=>{
+  if(busy||document.querySelector(".transition"))return;
+  if(!INTROS.includes(activeSeason)&&activeSeason!=="aprilfools"){setMsg("Most nincs ünnepi intró.");return}
+  $("setBg").hidden=true;
+  transition(activeSeason,()=>{});
+};
+$("wipeBtn").onclick=()=>{
+  const b=$("wipeBtn");
+  if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Koppints újra a törléshez";return}
+  try{for(const k of [...backupKeys(),"suti-welcomed","suti-nickchanges","suti-opens","suti-profopens",SEEN_SEASON_KEY,SEASON_KEY])localStorage.removeItem(k)}catch(e){}
+  location.reload();
+};
+$("setBtn").onclick=()=>{
+  setMsg("");resetImport();
+  delete $("wipeBtn").dataset.sure;$("wipeBtn").textContent="Minden adat törlése";
+  renderSettings();$("setBg").hidden=false;
+};
+$("setClose").onclick=()=>{$("setBg").hidden=true};
+$("setBg").onclick=e=>{if(e.target===$("setBg"))$("setBg").hidden=true};
+$("exportBtn").onclick=()=>{
+  unlockMilestone("backup");
+  const data={};
+  try{for(const k of backupKeys()){const v=localStorage.getItem(k);if(v!==null)data[k]=v}}catch(e){}
+  data[KEY]=JSON.stringify(state);
+  const name=`szerencsesuti-mentes-${dateKey()}.json`;
+  const blob=new Blob([JSON.stringify({app:"szerencsesuti",date:dateKey(),data})],{type:"application/json"});
+  try{
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError")download(blob,name)});
+      return;
+    }
+  }catch(e){}
+  download(blob,name);
+  setMsg("A mentés elkészült, keresd a letöltések között.");
+};
+// csak a kódok SHA-256 lenyomata van itt, maga a kód nem
+const CODE_HASHES=["0c3424c5c27d80c4aa5aac8ca54cdd11ad8293c82c601b3bb9167a8ad21f4fdf"];
+$("codeBtn").onclick=async()=>{
+  const code=$("codeInput").value.trim().toUpperCase(),msg=t=>{$("codeMsg").textContent=t};
+  if(!code)return;
+  if(!window.crypto||!crypto.subtle){msg("Ezen a módon megnyitva a kód nem ellenőrizhető (https kell).");return}
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));
+  const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(!CODE_HASHES.includes(hex)){unlockMilestone("wrongcode");msg("Ez a kód nem érvényes.");return}
+  unlockMilestone("contributor");$("codeInput").value="";msg("Köszönöm a segítséget!");
+};
+let pendingBackup=null;
+const resetImport=()=>{pendingBackup=null;$("importBtn").textContent="Visszatöltés fájlból"};
+$("importBtn").onclick=()=>{
+  if(pendingBackup)restoreBackup(pendingBackup);
+  else $("importFile").click();
+};
+$("importFile").onchange=async ev=>{
+  const file=ev.target.files[0];
+  ev.target.value=""; // ugyanaz a fájl újra választható legyen
+  if(!file)return;
+  let backup,count;
+  try{
+    backup=JSON.parse(await file.text());
+    if(backup.app!=="szerencsesuti")throw 0;
+    count=JSON.parse(backup.data[KEY]).history.length;
+  }catch(e){setMsg("Ez nem Szerencsesüti mentés.");return}
+  pendingBackup=backup;
+  $("importBtn").textContent="Koppints újra a visszatöltéshez";
+  setMsg(`${count} süti van a mentésben (${backup.date}). Felülírja a mostani üveget.`);
+};
+function restoreBackup(backup){
+  try{
+    for(const k of backupKeys()){
+      if(typeof backup.data[k]==="string")localStorage.setItem(k,backup.data[k]);
+      else if(k!=="suti-nick"&&k!=="suti-best")localStorage.removeItem(k);
+    }
+  }catch(e){resetImport();setMsg("Nem sikerült a visszatöltés.");return}
+  location.reload();
+}
+
+/* ========== APP IKON ÉS MANIFEST ========== */
+function installMeta(){
+  const icon=size=>{
+    const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+    x.fillStyle="#4a1c1a";x.fillRect(0,0,size,size);drawCookie(x,size/2,size/2,size/380);
+    return c.toDataURL("image/png");
+  };
+  const link=(rel,href)=>{const l=document.createElement("link");l.rel=rel;l.href=href;document.head.appendChild(l)};
+  link("apple-touch-icon",icon(180));link("icon",icon(64));
+  if(!/^https?:$/.test(location.protocol))return;
+  const url=location.href.split("#")[0];
+  const m={name:"Szerencsesüti",short_name:"Szerencsesüti",lang:"hu",start_url:url,scope:new URL(".",url).href,
+    display:"standalone",orientation:"portrait",background_color:"#1d1314",theme_color:"#1d1314",
+    icons:[192,512].map(s=>({src:icon(s),sizes:`${s}x${s}`,type:"image/png",purpose:"any maskable"}))};
+  link("manifest","data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m)));
+}
+
+
+/* ========== ÁLMOS SÜTI: ha egyben van és 2 percig nem törik fel ========== */
+let idleSince=Date.now(),sleepTest=false;
+setInterval(()=>{
+  if(shown||document.hidden){idleSince=Date.now();sleepTest=false}
+  const asleep=Date.now()-idleSince>=120000;
+  $("cookie").classList.toggle("asleep",asleep);
+  if(asleep&&!sleepTest)unlockMilestone("sleepy"); // a teszt gomb nem ad mérföldkövet
+},1000);
+
+// teszt panel: ha a süti már fel van törve, egy próbasütit mutat egyben (nem mentődik)
+$("devSleep").onclick=()=>{
+  if(busy)return;
+  hideDevbar();
+  if(shown){preview=true;showIdle("Próbasüti","Koppints a sütire")}
+  idleSince=Date.now()-120000;sleepTest=true;
+  $("cookie").classList.add("asleep");
+};
+
+// időgép: belépéskor lementi a valódi adatokat, kilépéskor visszaállítja őket
+const ownKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith("szerencsesuti.")&&k!==WARP_KEY);
+function warpTo(value){
+  const at=new Date(value).getTime();
+  if(!Number.isFinite(at))return;
+  try{
+    const snap=warp?warp.snap:Object.fromEntries(ownKeys().map(k=>[k,localStorage.getItem(k)]));
+    const off=at-(Date.now()-(warp?warp.off:0));
+    localStorage.setItem(WARP_KEY,JSON.stringify({off,snap}));
+    localStorage.removeItem(SEEN_SEASON_KEY);
+    // a célnaptól kezdve törli a cetliket (csak a tesztben), így egész süti vár
+    const day=dateKey(new Date(at));
+    state.history=state.history.filter(e=>e.d<day);
+    save();
+  }catch(e){alert("Az időgép nem indítható.");return}
+  location.reload();
+}
+function warpEnd(){
+  if(!warp)return;
+  try{
+    for(const k of ownKeys())localStorage.removeItem(k);
+    for(const [k,v] of Object.entries(warp.snap))localStorage.setItem(k,v);
+    localStorage.removeItem(WARP_KEY);
+  }catch(e){alert("Nem sikerült visszaállni.");return}
+  location.reload();
+}
+$("devWarpGo").onclick=()=>warpTo($("devWarpAt").value);
+$("devWarpEnd").onclick=warpEnd;
+if(warp){ // látható jelzés, hogy ne maradj véletlenül a tesztidőben
+  const b=document.createElement("button");
+  b.type="button";b.textContent="Időgép aktív. Koppints a kilépéshez";
+  b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:80;padding:8px 14px;border-radius:999px;border:0;background:#f0cb69;color:#1d1314;font:inherit;font-size:.8rem";
+  b.onclick=warpEnd;document.body.appendChild(b);
+}
+
+// gyorsidőpontok
+const nextDay=test=>{const d=new Date();d.setHours(12,0,0,0);while(!test(d))d.setDate(d.getDate()+1);return d};
+const at=(h,m,sec=0,d=new Date())=>{d.setHours(h,m,sec,0);return d};
+const QUICK={
+  "1111":()=>at(11,11),
+  "2222":()=>at(22,22),
+  midnight:()=>at(23,59,30),
+  fri13:()=>nextDay(d=>d.getDay()===5&&d.getDate()===13),
+  pi:()=>nextDay(d=>d.getMonth()===2&&d.getDate()===14),
+  palin:()=>nextDay(d=>{const r=dateKey(d).replace(/-/g,"");return r===[...r].reverse().join("")})
+};
+for(const b of document.querySelectorAll("[data-warp]"))b.onclick=()=>warpTo(QUICK[b.dataset.warp]().getTime());
+$("devNextDay").onclick=()=>warpTo(Date.now()+864e5);
+// tesztsütik: mindig időgépben, hogy a valódi üveg ne változzon
+const FILL_KEY="szerencsesuti.fill";
+function fillJar(count){
+  const d=new Date(),used=new Set(state.history.map(e=>e.d));
+  for(let n=0;n<count;){
+    d.setDate(d.getDate()-1);
+    const k=dateKey(d);
+    if(used.has(k))continue;
+    state.history.push({d:k,i:n%FORTUNES.length,f:false});n++;
+  }
+  save();hideDevbar();renderChrome();progressMiles();
+}
+for(const b of document.querySelectorAll("[data-fill]"))b.onclick=()=>{
+  if(busy)return;
+  if(warp){fillJar(+b.dataset.fill);return}
+  // még nincs időgép: elindítja, és az újratöltés után tölti fel az üveget
+  try{sessionStorage.setItem(FILL_KEY,b.dataset.fill)}catch(e){return}
+  warpTo(Date.now());
+};
+setTimeout(()=>{ // az indítás után fut
+  let count=0;
+  try{count=+sessionStorage.getItem(FILL_KEY);sessionStorage.removeItem(FILL_KEY)}catch(e){}
+  if(warp&&count)fillJar(count);
+});
+// a tesztpanel csoportjai lenyithatók
+for(const h of [...document.querySelectorAll("#devbar h3")]){
+  const box=document.createElement("details"),sum=document.createElement("summary"),body=document.createElement("div");
+  sum.textContent=h.textContent;box.append(sum,body);
+  while(h.nextElementSibling&&!["H3","DETAILS"].includes(h.nextElementSibling.tagName))body.append(h.nextElementSibling);
+  h.replaceWith(box);
+}
+
+/* ========== INDÍTÁS ========== */
+window.feltorom=mit=>{
+  if(mit!=="suti")return "Ezt nem lehet feltörni.";
+  unlockMilestone("hacker");
+  return "Feltörve. Szép munka!";
+};
+applyBase();
+load();showToday();
+changeSeason();
+syncMilestones();
+$("devSeason").onchange=ev=>{
+  setSeasonOverride(ev.target.value);
+  hideDevbar();
+  try{localStorage.removeItem(SEEN_SEASON_KEY)}catch(e){} // tesztnél mindig játssza le
+  changeSeason(()=>{
+    jarCache.clear();
+    if(shown)renderSlip();
+    if($("sheet").classList.contains("open"))renderList();
+  });
+};
+/* ========== RITKA ÉVSZAKOS MEGLEPETÉSEK ========== */
+const SURPRISE_EVERY=30000, SURPRISE_CHANCE=0.05; // fél percenként 5% esély
+const deer=(x,y,nose="#3b2414")=>`<g transform="translate(${x} ${y})"><path d="M10 30l-7 16M17 31l-1 17M37 31l7 15M44 29l13 10" stroke="#8a5a32" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="27" cy="27" rx="20" ry="9" fill="#a86f3f"/><path d="M39 25l9-15 8 3-9 17z" fill="#a86f3f"/><ellipse cx="55" cy="12" rx="9" ry="6" fill="#a86f3f"/><circle cx="64" cy="13" r="3" fill="${nose}"/><circle cx="55" cy="10" r="1.3" fill="#1d1314"/><path d="M50 7l-4-13M48 1l-7-4M54 6l3-13M56-1l7-3" stroke="#e3c79a" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>`;
+const SANTA_SVG=`<svg class="santa" viewBox="0 -10 320 90" aria-hidden="true"><path d="M62 46Q150 58 262 30" fill="none" stroke="#e8c468" stroke-width="1.5"/><path d="M8 36q0 24 26 24h38q14 0 16-18l-18 6H34q-4-18-26-12z" fill="#b8322c" stroke="#e8c468" stroke-width="2"/><path d="M4 66h80q12 0 12-12M28 60v6M68 60v6" fill="none" stroke="#e8c468" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="31" r="12" fill="#7a5230"/><path d="M40 48q-2-24 14-24t14 24z" fill="#d63b35"/><circle cx="55" cy="19" r="8" fill="#f3c7a6"/><path d="M47 21q8 18 17 1-8 5-17-1z" fill="#fff"/><path d="M46 15q3-16 18-8l-1 8z" fill="#d63b35"/><rect x="45" y="13" width="20" height="5" rx="2.500" fill="#fff"/><circle cx="66" cy="9" r="3.500" fill="#fff"/>${deer(108,16)}${deer(176,8)}${deer(244,0,"#ff3b30")}</svg>`;
+const PUMPKIN_SVG=`<svg class="spooky" viewBox="0 0 200 170" aria-hidden="true"><path d="M100 34q-4-22 18-30l6 10q-14 4-10 22z" fill="#4f6b2a"/><ellipse cx="100" cy="100" rx="96" ry="68" fill="#d9661a"/><ellipse cx="100" cy="100" rx="62" ry="70" fill="#ee7d22"/><ellipse cx="100" cy="100" rx="28" ry="70" fill="#f68d2c"/><g fill="#ffe14d"><path d="M36 60l48 24q-14 18-32 8t-16-32zM164 60l-48 24q14 18 32 8t16-32z"/><path d="M38 112l20 8 10-8 12 14 10-10 10 12 10-12 10 10 12-14 10 8 20-8q-16 46-62 46t-62-46z"/></g><g fill="#3a0d05"><ellipse cx="60" cy="82" rx="4" ry="10"/><ellipse cx="140" cy="82" rx="4" ry="10"/></g></svg>`;
+function fromMarkup(html){const t=document.createElement("template");t.innerHTML=html;return t.content.firstElementChild}
+function flySanta(){
+  if(document.querySelector(".santa"))return;
+  const el=fromMarkup(SANTA_SVG);
+  document.body.appendChild(el);
+  unlockMilestone("santa");
+  const w=innerWidth,sw=el.getBoundingClientRect().width;
+  el.animate([
+    {transform:`translate(${-sw}px,60px) rotate(-6deg)`},
+    {transform:`translate(${(w-sw)/2}px,0) rotate(-3deg)`},
+    {transform:`translate(${w+20}px,-40px) rotate(-8deg)`}
+  ],{duration:4000,easing:"linear",fill:"both"}).onfinish=()=>el.remove();
+}
+function showPumpkin(){
+  if(document.querySelector(".spooky"))return;
+  const el=fromMarkup(PUMPKIN_SVG),stage=document.querySelector(".stage");
+  stage.insertBefore(el,stage.firstChild); // a süti mögé
+  unlockMilestone("pumpkin");
+  el.animate([
+    {transform:"translateY(45%) scale(.5)",opacity:0},
+    {transform:"translateY(0) scale(1.08)",opacity:1,offset:.14},
+    {transform:"translateY(3%) scale(1) rotate(-4deg)",opacity:1,offset:.3},
+    {transform:"translateY(0) scale(1.03) rotate(4deg)",opacity:1,offset:.55},
+    {transform:"translateY(0) scale(1) rotate(0)",opacity:1,offset:.82},
+    {transform:"translateY(45%) scale(.6)",opacity:0}
+  ],{duration:4000,easing:"ease-in-out",fill:"both"}).onfinish=()=>el.remove();
+}
+setInterval(()=>{
+  if(document.hidden||$("sheet").classList.contains("open")||!$("lightboxBg").hidden)return;
+  if(!prefs.fx||matchMedia("(prefers-reduced-motion:reduce)").matches||Math.random()>=SURPRISE_CHANCE)return;
+  if(activeSeason==="christmas")flySanta();
+  else if(activeSeason==="halloween")showPumpkin();
+},SURPRISE_EVERY);
+$("devSanta").onclick=flySanta;
+$("devPumpkin").onclick=showPumpkin;
+
+/* ========== SZILVESZTER ÉJFÉL ========== */
+const MIDNIGHT_KEY="szerencsesuti.midnightShown.v1";
+function midnightShow(){
+  if(document.querySelector(".midnight"))return;
+  const box=document.createElement("div");box.className="midnight";
+  const cv=document.createElement("canvas"),title=document.createElement("strong");
+  title.setAttribute("role","status");title.innerHTML="Boldog<br>új évet!";
+  box.append(cv,title);document.body.appendChild(box);
+  document.body.classList.add("cutscene");
+  setTimeout(()=>{box.remove();document.body.classList.remove("cutscene")},9000);
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const w=cv.width=innerWidth,h=cv.height=innerHeight,c=cv.getContext("2d");
+  const colors=["#f0cb69","#fff3c4","#8ab4ff","#e36b7c","#9be7a8"];
+  const start=performance.now();let sparks=[],next=start;
+  (function loop(now){
+    if(!box.isConnected)return;
+    if(now>=next&&now-start<7500){
+      next=now+320;
+      const x=w*(0.12+Math.random()*0.76),y=h*(0.1+Math.random()*0.55),col=colors[randInt(colors.length)];
+      for(let i=0;i<56;i++){
+        const a=i/56*Math.PI*2,v=1+Math.random()*3.5;
+        sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col});
+      }
+    }
+    c.clearRect(0,0,w,h);
+    for(const k of sparks){
+      k.x+=k.vx;k.y+=k.vy;k.vx*=0.97;k.vy=k.vy*0.97+0.04;k.life-=0.014;
+      c.globalAlpha=Math.max(0,k.life);c.strokeStyle=k.col;c.lineWidth=2.5;
+      c.beginPath();c.moveTo(k.x,k.y);c.lineTo(k.x-k.vx*3,k.y-k.vy*3);c.stroke();
+    }
+    sparks=sparks.filter(k=>k.life>0);
+    requestAnimationFrame(loop);
+  })(start);
+}
+/* az utolsó 10 másodperc: a süti visszaszámlálója középre lebeg */
+function newYearCountdown(target,done){
+  if(document.querySelector(".nycount"))return;
+  const box=document.createElement("div"),num=document.createElement("strong");
+  box.className="nycount";box.setAttribute("role","timer");box.append(num);
+  document.body.appendChild(box);
+  // a süti számlálójának másodperc része (az utolsó két számjegy) emelkedik fel
+  const timerEl=$("countdown"),text=timerEl.firstChild;
+  let src=null;
+  if(text&&text.length>=2&&timerEl.getClientRects().length){
+    const range=document.createRange();
+    range.setStart(text,text.length-2);range.setEnd(text,text.length);
+    src=range.getBoundingClientRect();
+  }
+  document.body.classList.add("cutscene"); // a számláló és a felirata eltűnik a végéig
+  num.textContent=Math.max(1,Math.ceil((target-Date.now())/1000));
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&num.animate){
+    const dx=src?src.left+src.width/2-innerWidth/2:0;
+    const dy=src?src.top+src.height/2-innerHeight/2:innerHeight*.35;
+    const scale=src?parseFloat(getComputedStyle(timerEl).fontSize)/parseFloat(getComputedStyle(num).fontSize):.18;
+    num.animate([{transform:`translate(${dx}px,${dy}px) scale(${scale})`},{transform:"none"}],{duration:1500,easing:"cubic-bezier(.45,0,.2,1)",fill:"backwards"});
+    box.animate([{background:"rgba(5,6,16,0)"},{background:"rgba(5,6,16,.72)"}],{duration:1500,fill:"backwards"});
+  }
+  let last=null;
+  const step=()=>{
+    const left=Math.ceil((target-Date.now())/1000);
+    if(left<=0){
+      clearInterval(timer);box.remove();done();
+      if(!document.querySelector(".midnight"))document.body.classList.remove("cutscene");
+      return;
+    }
+    if(left===last)return;
+    if(last!==null&&num.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+      num.animate([{scale:"1.35",opacity:.5},{scale:"1",opacity:1}],{duration:450,easing:"ease-out"});
+    }
+    last=left;num.textContent=left;
+  };
+  const timer=setInterval(step,100);
+  step();
+}
+function checkCountdown(){
+  const d=new Date();
+  if(document.hidden||d.getMonth()!==11||d.getDate()!==31)return;
+  const target=new Date(d.getFullYear()+1,0,1).getTime();
+  if(target-d.getTime()<=10000)newYearCountdown(target,checkMidnight);
+}
+// éjfélkor (vagy ha az első 10 percben nyitják meg) évente egyszer
+function checkMidnight(){
+  const d=new Date();
+  if(document.hidden||d.getMonth()!==0||d.getDate()!==1||d.getHours()!==0||d.getMinutes()>=10)return;
+  const year=String(d.getFullYear());
+  try{if(localStorage.getItem(MIDNIGHT_KEY)===year)return;localStorage.setItem(MIDNIGHT_KEY,year);}catch(e){}
+  applySeasonTheme();
+  midnightShow();
+}
+setInterval(()=>{tick();checkCountdown();checkMidnight()},500); // egyetlen közös időzítő
+$("devMidnight").onclick=()=>{hideDevbar();newYearCountdown(Date.now()+10000,midnightShow)};
+
+try{installMeta()}catch(e){}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+(()=>{
+  const open={jar:"jarBtn",miles:"mileBtn"}[new URLSearchParams(location.search).get("open")];
+  if(open)addEventListener("load",()=>setTimeout(()=>document.getElementById(open)?.click(),500));
+  const seen=()=>{if(!document.hidden&&window.caches)caches.open("state-suti").then(c=>c.put("seen",new Response(new Date().toDateString()))).catch(()=>{});};
+  seen();document.addEventListener("visibilitychange",seen);
+  const b=document.getElementById("notifBtn");
+  b.addEventListener("click",async()=>{
+    try{
+      if(await Notification.requestPermission()!=="granted"){b.textContent="Az értesítés le van tiltva";return;}
+      const r=await navigator.serviceWorker.ready;
+      await r.periodicSync.register("daily-suti",{minInterval:12*60*60*1000});
+      await r.showNotification("Szerencsesüti",{body:"Az értesítés bekapcsolva.",icon:"icon-192.png"});
+      b.textContent="Napi értesítés bekapcsolva";
+    }catch(e){b.textContent="Itt nem támogatott (telepítsd az appot)";}
+  });
+})();
+</script>
+<div class="gate-bg" id="profBg" hidden><div class="gate settings"><h2>Profil</h2>
+<label for="nick">Becenév</label><input id="nick" maxlength="30" autocomplete="off">
+<p id="profStats"></p>
+<p id="best"></p><div id="mileProg"><span></span><b></b></div><progress id="mileBar" max="1" value="0" aria-label="Mérföldkövek"></progress></div></div>
+<nav id="tabs"><button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Süti</button><button type="button" data-tab="jar"><svg viewBox="0 0 24 24"><path d="M7 3h10M8 3v3c-2 1-3 2.5-3 4.5V19a2 2 0 002 2h10a2 2 0 002-2v-8.5c0-2-1-3.5-3-4.5V3"/></svg>Üveg</button><button type="button" data-tab="miles"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3v1c0 3 2 5 4.5 5M17 5h4v1c0 3-2 5-4.5 5M12 14v3M9 17h6v3H9zM7 21h10"/></svg>Mérföldkövek</button><button type="button" data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Beállítások</button><button type="button" data-tab="prof"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></svg>Profil</button></nav>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id), nick=g("nick");
+  try{nick.value=localStorage.getItem("suti-nick")||""}catch(e){}
+  nick.oninput=()=>{try{localStorage.setItem("suti-nick",nick.value)}catch(e){}};
+  const current=()=>g("sheet").classList.contains("open")?"jar":!g("mileBg").hidden?"miles":!g("setBg").hidden?"set":!g("profBg").hidden?"prof":"home";
+  const mark=()=>document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===current()?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  g("tabs").onclick=e=>{
+    const t=e.target.closest("button")?.dataset.tab;
+    if(!t||t===current())return;
+    if(current()==="jar")g("closeBtn").click();
+    g("mileClose").click();g("setClose").click();g("profBg").hidden=true;
+    if(t==="prof"){
+      g("profStats").textContent=`🔥 ${streak()} napos sorozat · ${state.history.length} süti · ${state.history.filter(x=>x.f).length} kedvenc`;
+      g("profBg").hidden=false;
+    }else if(t!=="home")g({jar:"jarBtn",miles:"mileBtn",set:"setBtn"}[t]).click();
+  };
+  const o=new MutationObserver(mark);
+  for(const id of ["sheet","mileBg","setBg","profBg"])o.observe(g(id),{attributes:true,attributeFilter:["class","hidden"]});
+  mark();
+})();
+</script>
+<script>
+(()=>{
+  const n=document.getElementById("nick"),g=document.getElementById("greet");
+  const show=()=>{const v=n.value.trim();g.textContent=`Szia, ${v}!`;g.hidden=!v;};
+  n.addEventListener("input",show);show();
+})();
+</script>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id);
+  new MutationObserver(()=>{
+    if(g("profBg").hidden)return;
+    let best=0,run=0,prev;
+    for(const d of [...new Set(state.history.map(x=>dayNum(x.d)))].sort((a,b)=>a-b)){run=d-prev===1?run+1:1;best=Math.max(best,run);prev=d;}
+    g("best").textContent=`Leghosszabb sorozat: ${best} nap`;
+    const got=getMiles(), main=MILESTONES.filter(m=>!m.extra&&(!m.hidden||got[m.id])), done=main.filter(m=>got[m.id]).length;
+    g("mileBar").max=main.length;g("mileBar").value=done;
+    g("mileProg").firstChild.textContent="Mérföldkövek";g("mileProg").lastChild.textContent=`${done} / ${main.length}`;
+  }).observe(g("profBg"),{attributes:true,attributeFilter:["hidden"]});
+})();
+</script>
+<script>
+(()=>{
+  const d=document.getElementById("devPick"),box=d.querySelector("div");
+  d.addEventListener("toggle",()=>{
+    if(!d.open)return;
+    const got=getMiles();
+    box.replaceChildren(...MILESTONES.map(m=>{
+      const l=document.createElement("label"),c=document.createElement("input");
+      c.type="checkbox";c.checked=Boolean(got[m.id]);
+      c.onchange=()=>{
+        const now=getMiles();
+        if(c.checked)now[m.id]=dateKey();else delete now[m.id];
+        try{localStorage.setItem(MILE_KEY,JSON.stringify(now))}catch(e){}
+        renderMiles();
+      };
+      l.append(c,m.title);
+      return l;
+    }));
+  });
+})();
+</script>
+<div id="welcome" hidden>
+  <h2>Üdv a Szerencsesütiben!</h2><label for="welcomeNick">Hogy szólítsunk?</label>
+  <input id="welcomeNick" maxlength="30" placeholder="Becenév" autocomplete="off">
+  <button class="pill" id="welcomeGo" type="button">Kezdjük</button>
+  <p>Később a Profil fülön módosíthatod.</p>
+</div>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id), w=g("welcome"), nick=g("nick"), appEl=g("app"), tabs=g("tabs");
+  let done=false;try{done=Boolean(localStorage.getItem("suti-welcomed"))}catch(e){}
+  if(!done&&!nick.value){w.hidden=false;appEl.inert=tabs.inert=true;}
+  w.onsubmit=e=>{
+    e.preventDefault();
+    nick.value=g("welcomeNick").value.trim();nick.dispatchEvent(new Event("input"));
+    try{localStorage.setItem("suti-welcomed","1")}catch(x){}
+    w.hidden=true;appEl.inert=tabs.inert=false;
+    changeSeason();
+  };
+  // nem űrlap: a gomb és az Enter maga indítja az eseményt
+  const send=()=>w.dispatchEvent(new Event("submit",{cancelable:true}));
+  g("welcomeGo").onclick=send;
+  g("welcomeNick").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
+  // Android back: any other tab returns to the cookie
+  const home=()=>tabs.querySelector('[data-tab=home]');
+  const away=()=>!home().hasAttribute("aria-current");
+  new MutationObserver(()=>{
+    if(away()&&!history.state?.tab)history.pushState({tab:1},"");
+    else if(!away()&&history.state?.tab)history.back();
+  }).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
+  addEventListener("popstate",()=>{
+    if(!g("lightboxBg").hidden){closeLightbox();if(away())history.pushState({tab:1},"");}
+    else if(away()&&!history.state?.tab)home().click();
+  });
+})();
+</script>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id), nick=g("nick");
+  let taps=0, switches=[];
+  addEventListener("click",e=>{
+    if(e.target.closest(".count")&&++taps>=10)unlockMilestone("turelmetlen");
+  },true);
+  g("tabs").addEventListener("click",e=>{
+    const b=e.target.closest("button");
+    if(!b||b.hasAttribute("aria-current"))return;
+    const now=Date.now();
+    switches=[...switches.filter(t=>now-t<60000),now];
+    if(switches.length>=30)unlockMilestone("mokuskerek");
+  },true);
+  const namesake=v=>{if(["süti","suti"].includes(v.trim().toLowerCase()))unlockMilestone("nevrokon");};
+  nick.addEventListener("change",()=>{
+    let n=1;try{n+=Number(localStorage.getItem("suti-nickchanges"))||0;localStorage.setItem("suti-nickchanges",n)}catch(e){}
+    if(n>=5)unlockMilestone("identitas");
+    namesake(nick.value);
+  });
+  g("welcome").addEventListener("submit",()=>namesake(g("welcomeNick").value));
+  g("jarSearch").addEventListener("input",e=>{
+    if(["mérföldkő","merfoldko"].includes(e.target.value.trim().toLowerCase()))unlockMilestone("kerested");
+  });
+})();
+</script>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id), nick=g("nick");
+  const bump=(key,id,goal)=>{
+    let n=1;try{n+=Number(localStorage.getItem(key))||0;localStorage.setItem(key,n)}catch(e){}
+    if(n>=goal)unlockMilestone(id);
+  };
+  const opened=()=>{
+    const day=new Date().toDateString();let v={day,n:0};
+    try{const s=JSON.parse(localStorage.getItem("suti-opens"));if(s?.day===day)v=s;}catch(e){}
+    v.n++;try{localStorage.setItem("suti-opens",JSON.stringify(v))}catch(e){}
+    if(v.n>=10)unlockMilestone("visszaeso");
+  };
+  opened();document.addEventListener("visibilitychange",()=>{if(!document.hidden)opened();});
+  new MutationObserver(()=>{if(!g("profBg").hidden)bump("suti-profopens","onimado",20);}).observe(g("profBg"),{attributes:true,attributeFilter:["hidden"]});
+  nick.addEventListener("change",()=>{if(!nick.value.trim())unlockMilestone("anonim");});
+  g("welcome").addEventListener("submit",()=>{if(!g("welcomeNick").value.trim())unlockMilestone("anonim");});
+})();
+</script>
+<div id="boss" hidden role="dialog" aria-modal="true" aria-label="Pite elleni harc">
+  <h2>A Pite</h2><div id="pie">🥧</div><progress id="hp" max="50"></progress>
+  <p id="bossMsg" aria-live="polite"></p><p id="typed"></p><div id="pad"></div>
+  <button class="pill pill-ghost" id="flee" type="button">Menekülés</button>
+</div>
+<script>
+const startPiFight=(()=>{
+  const g=id=>document.getElementById(id), D="31415926535897932384626433832795028841971693993751";
+  let at=0,lives=3;
+  const paint=msg=>{
+    g("hp").value=D.length-at;
+    g("typed").textContent="\u200e"+(D[0]+"."+D.slice(1,at));
+    g("bossMsg").textContent=msg||`HP: ${D.length-at} · ${"❤️".repeat(lives)}`;
+  };
+  const press=k=>{
+    if(at>=D.length)return;
+    g("pie").classList.remove("hit");
+    if(k===D[at]){
+      at++;void g("pie").offsetWidth;g("pie").classList.add("hit");buzz(20);
+      if(at===D.length){paint("Legyőzted a Pitét!");g("pie").textContent="🏆";g("flee").textContent="Bezárás";unlockMilestone("pidigits");return;}
+      paint();
+    }else if(--lives===0){at=3;lives=3;paint("A Pite visszavágott! Kezdd újra.");}
+    else paint();
+  };
+  for(const k of "1234567890"){
+    const b=document.createElement("button");b.type="button";b.textContent=k;b.onclick=()=>press(k);g("pad").append(b);
+  }
+  g("flee").onclick=()=>{g("boss").hidden=true;g("app").inert=g("sheet").classList.contains("open");g("sheet").inert=g("tabs").inert=false;};
+  addEventListener("keydown",e=>{if(!g("boss").hidden&&/^[0-9]$/.test(e.key))press(e.key);});
+  return()=>{
+    at=3;lives=3;g("pie").textContent="🥧";g("flee").textContent="Menekülés";
+    g("jarSearch").value="";g("jarSearch").blur();
+    g("boss").hidden=false;g("app").inert=g("sheet").inert=g("tabs").inert=true;paint();
+  };
+})();
+</script>
+<div id="memorial" hidden role="dialog" aria-modal="true" aria-label="1956. október 23.">
+  <div id="flag" aria-hidden="true"></div>
+  <h2>1956. október 23.</h2>
+  <p>Budapesten egyetemisták tüntetéséből forradalom lett a szabadságért és a független Magyarországért. November 4-én a szovjet csapatok támadása törte le.</p>
+  <p>Emlékezzünk azokra, akik az életüket adták.</p>
+  <div aria-hidden="true" style="font-size:2rem">🕯️</div>
+  <button class="pill pill-ghost" id="memClose" type="button">Bezárás</button>
+</div>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id);
+  const lock=on=>{g("app").inert=on||g("sheet").classList.contains("open");g("sheet").inert=g("tabs").inert=on;};
+  g("jarSearch").addEventListener("input",e=>{
+    const v=e.target.value.toLowerCase().replace(/[\s.]/g,"");
+    if(!["október23","oktober23"].includes(v))return;
+    e.target.value="";e.target.blur();g("memorial").hidden=false;lock(true);
+  });
+  g("memClose").onclick=()=>{g("memorial").hidden=true;lock(false);};
+})();
+</script>
+<div id="game" hidden role="dialog" aria-modal="true" aria-label="Repülő süti játék">
+  <canvas width="320" height="480"></canvas>
+  <button id="gameClose" type="button" aria-label="Bezárás">✕</button>
+</div>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id), box=g("game"), c=box.querySelector("canvas"), x=c.getContext("2d");
+  let y,v,pipes,score,mode,raf,last,acc,endless=false,best=0,H=480,O=0;
+  // győzelmi hang
+  const winFile=fetch("gamewin.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  let winBuf;
+  const winSound=async()=>{
+    if(state.muted||!ac)return;
+    try{
+      winBuf=winBuf||await ac.decodeAudioData((await winFile).slice(0));
+      const s=ac.createBufferSource();
+      s.buffer=winBuf;s.connect(ac.destination);s.start();
+    }catch(e){}
+  };
+  const reset=()=>{
+    c.width=320;H=Math.max(480,Math.round(320*box.clientHeight/box.clientWidth));c.height=H;O=Math.round((H-480)/2);y=220+O;v=0;pipes=[{x:380,gap:220+O,done:false}];score=0;mode="ready";acc=0;};
+  // pontszerzés hangja: két rövid, emelkedő csipogás
+  const ding=()=>{
+    if(state.muted||!ac)return;
+    const now=ac.currentTime;
+    for(const [freq,at] of [[988,0],[1319,.07]]){
+      const o=ac.createOscillator(),gain=ac.createGain(),t=now+at;
+      o.type="square";o.frequency.value=freq;
+      gain.gain.setValueAtTime(.08,t);gain.gain.exponentialRampToValueAtTime(.001,t+.15);
+      o.connect(gain).connect(ac.destination);o.start(t);o.stop(t+.16);
+    }
+  };
+  // ütközés hangja: mélyülő, "lehulló" búgás
+  const crash=()=>{
+    if(state.muted||!ac)return;
+    const t=ac.currentTime,o=ac.createOscillator(),gain=ac.createGain();
+    o.type="sawtooth";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(55,t+.5);
+    gain.gain.setValueAtTime(.18,t);gain.gain.exponentialRampToValueAtTime(.001,t+.55);
+    o.connect(gain).connect(ac.destination);o.start(t);o.stop(t+.56);
+  };
+  const step=()=>{
+    if(mode!=="play")return;
+    v+=.32;y+=v;
+    for(const p of pipes){
+      p.x-=2.2;
+      if(Math.abs(p.x+27-90)<40&&(y-14<p.gap-75||y+14>p.gap+75))mode="over";
+      if(mode==="play"&&!p.done&&p.x+54<90){p.done=true;score++;ding();buzz(20);if(endless&&score>best){best=score;try{localStorage.setItem("suti-best",best)}catch(e){}}}
+    }
+    if(pipes[pipes.length-1].x<150)pipes.push({x:340,gap:O+120+Math.random()*240,done:false});
+    if(pipes[0].x<-60)pipes.shift();
+    if(y>H-48||y<14)mode="over";
+    if(mode==="over"){crash();return;}
+    if(!endless&&score>=15&&mode==="play"){mode="won";unlockMilestone("retro1");winSound();}
+  };
+  const choco=(a,top,height,tip)=>{
+    x.save();x.beginPath();x.rect(a,top,54,height);x.clip();
+    x.fillStyle="#4a2618";x.fillRect(a,top,54,height);
+    for(let w=(tip===top?top+4:top+height-30);tip===top?w<top+height:w>top-26;w+=tip===top?28:-28)
+      for(const c of [4,29]){x.fillStyle="#8a5233";x.fillRect(a+c,w,21,24);x.fillStyle="#6b3b23";x.fillRect(a+c+3,w+3,18,21);}
+    x.restore();
+  };
+  const draw=()=>{
+    const off=pipes[0].x, rect=(col,a,b,w,d)=>{x.fillStyle=col;x.fillRect(a,b,w,d);};
+    rect("#79c9e8",0,0,320,H);x.save();x.translate(0,H-480);
+    x.fillStyle="#fff";
+    for(const [a,b] of [[50,330],[150,315],[265,335]]){x.beginPath();x.arc(a,b,30,0,7);x.arc(a+32,b+8,24,0,7);x.arc(a-32,b+10,22,0,7);x.fill();}
+    rect("#fff",0,340,320,60);
+    [50,80,40,65,95,55,75,45,70,60].forEach((t,i)=>{rect("#b5dfd9",i*32,400-t,27,t);for(let w=408-t;w<380;w+=14)rect("#e8f7f4",i*32+6,w,14,5);});
+    rect("#7fc96b",0,412,320,34);x.fillStyle="#7fc96b";for(let a=0;a<=320;a+=30){x.beginPath();x.arc(a,412,24,0,7);x.fill();}
+    x.restore();
+    for(const p of pipes){
+      choco(p.x,0,p.gap-75,0.5);
+      choco(p.x,p.gap+75,H-34-p.gap-75,p.gap+75);
+    }
+    rect("#e2cf87",0,H-34,320,34);rect("#6db443",0,H-34,320,10);
+    for(let a=((off%24)+24)%24-24;a<320;a+=24)rect("#9bdc5a",a,H-34,12,10);
+    x.textAlign="center";x.textBaseline="middle";
+    x.font="32px sans-serif";x.fillStyle="#fff";x.fillText("🥠",90,y);
+    x.fillStyle="#3a2520";x.font="bold 26px serif";x.fillText(endless?score+" · rekord: "+best:score+" / 15",160,44);
+    x.font="18px serif";
+    const msg={ready:"Koppints a repüléshez",over:"Koppints az újrakezdéshez",won:"Végtelen mód feloldva! 🎉"}[mode];
+    if(msg){x.fillStyle="rgba(29,19,20,.8)";x.fillRect(30,H/2+10,260,44);x.fillStyle="#fff";x.fillText(msg,160,H/2+32);}
+  };
+  const loop=t=>{
+    acc+=Math.min(t-(last??t),100);last=t;
+    while(acc>=1000/60){step();acc-=1000/60;}
+    draw();raf=requestAnimationFrame(loop);
+  };
+  const flap=()=>{
+    unlockAudio();
+    if(mode==="over"){reset();return;}
+    if(mode==="won")return;
+    mode="play";v=-5.6;
+  };
+  const lock=on=>{g("app").inert=on||g("sheet").classList.contains("open");g("sheet").inert=g("tabs").inert=on;};
+  c.addEventListener("pointerdown",e=>{e.preventDefault();flap();});
+  c.addEventListener("pointerup",unlockAudio); // érintésnél (iPhone) csak ez oldja fel a hangot
+  addEventListener("keydown",e=>{if(!box.hidden&&e.code==="Space"){e.preventDefault();flap();}});
+  g("jarSearch").addEventListener("input",e=>{
+    if(e.target.value.toLowerCase().replace(/\s/g,"")!=="flappybird")return;
+    e.target.value="";e.target.blur();box.hidden=false;lock(true);endless=Boolean(getMiles().retro1);try{best=Number(localStorage.getItem("suti-best"))||0}catch(e){}reset();last=undefined;raf=requestAnimationFrame(loop);
+  });
+  g("gameClose").onclick=()=>{cancelAnimationFrame(raf);box.hidden=true;lock(false);};
+})();
+</script>
+</body>
+</html>
