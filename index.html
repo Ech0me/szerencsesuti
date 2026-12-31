@@ -2940,7 +2940,7 @@ $("codeBtn").onclick=async()=>{
   if(!window.crypto||!crypto.subtle){msg("Ezen a módon megnyitva a kód nem ellenőrizhető (https kell).");return}
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));
   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(!CODE_HASHES.includes(hex)){msg("Ez a kód nem érvényes.");return}
+  if(!CODE_HASHES.includes(hex)){unlockMilestone("wrongcode");msg("Ez a kód nem érvényes.");return}
   unlockMilestone("contributor");$("codeInput").value="";msg("Köszönöm a segítséget!");
 };
 $("importBtn").onclick=()=>$("importFile").click();
